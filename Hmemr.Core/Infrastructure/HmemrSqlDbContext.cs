@@ -48,6 +48,10 @@ public class HmemrSqlDbContext : DbContext
         {
             entity.Property(n => n.Vitals).HasConversion(JsonConverter<VitalSigns>());
             entity.Property(n => n.Prescriptions).HasConversion(JsonConverter<List<PrescriptionItem>>());
+            entity.Property(n => n.Allergies).HasConversion(JsonConverter<List<string>>());
+            entity.Property(n => n.ActiveProblems).HasConversion(JsonConverter<List<string>>());
+            entity.Property(n => n.LabOrders).HasConversion(JsonConverter<List<string>>());
+            entity.Property(n => n.RadiologyOrders).HasConversion(JsonConverter<List<string>>());
         });
 
         modelBuilder.Entity<Bill>(entity =>
