@@ -1,15 +1,15 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import Layout from './components/Layout';
-import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Patients from './pages/Patients';
-import Appointments from './pages/Appointments';
-import ClinicalWorkbench from './pages/ClinicalWorkbench';
-import Billing from './pages/Billing';
-import Doctors from './pages/Doctors';
-import Users from './pages/Users';
-import Settings from './pages/Settings';
+import { AuthProvider, useAuth } from './app/shared/AuthContext';
+import Layout from './app/shared/Layout';
+import Login from './app/account/Login';
+import Dashboard from './app/dashboards/Dashboard';
+import Patients from './app/patients/Patients';
+import Appointments from './app/appointments/Appointments';
+import ClinicalWorkbench from './app/clinical/ClinicalWorkbench';
+import Billing from './app/billing/Billing';
+import Doctors from './app/doctors/Doctors';
+import Users from './app/security/Users';
+import Settings from './app/settings-new/Settings';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth();

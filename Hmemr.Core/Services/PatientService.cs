@@ -1,68 +1,31 @@
-using Hmemr.Core.Infrastructure;
 using Hmemr.Core.Models;
-using MongoDB.Driver;
+using Hmemr.Core.Repositories.Interfaces;
 
 namespace Hmemr.Core.Services;
 
 public class PatientService
 {
-    private readonly MongoDbContext _db;
+    private readonly IPatientRepository _repo;
+    public PatientService(IPatientRepository repo) => _repo = repo;
 
-    public PatientService(MongoDbContext db)
-    {
-        _db = db;
-    }
-
-    public async Task<List<Patient>> GetAllAsync(string? search = null)
-    {
-        var filter = Builders<Patient>.Filter.Eq(p => p.IsActive, true);
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var regex = new MongoDB.Bson.BsonRegularExpression(search, "i");
-            filter &= Builders<Patient>.Filter.Or(
-                Builders<Patient>.Filter.Regex(p => p.FirstName, regex),
-                Builders<Patient>.Filter.Regex(p => p.MiddleName, regex),
-                Builders<Patient>.Filter.Regex(p => p.LastName, regex),
-                Builders<Patient>.Filter.Regex(p => p.PatientCode, regex),
-                Builders<Patient>.Filter.Regex(p => p.PhoneNumber, regex),
-                Builders<Patient>.Filter.Regex(p => p.PANNumber, regex)
-            );
-        }
-
-        return await _db.Patients.Find(filter)
-            .SortByDescending(p => p.CreatedAt)
-            .ToListAsync();
-    }
-
-    public async Task<Patient?> GetByIdAsync(string id) =>
-        await _db.Patients.Find(p => p.Id == id && p.IsActive).FirstOrDefaultAsync();
+    public Task<List<Patient>> GetAllAsync(string? search = null) => _repo.GetAllAsync(search);
+    public Task<Patient?> GetByIdAsync(string id) => _repo.GetByIdAsync(id);
 
     public async Task<Patient> CreateAsync(Patient patient)
     {
-        var count = await _db.Patients.CountDocumentsAsync(_ => true);
+        var count = await _repo.CountAsync();
         patient.PatientCode = $"PAT-{DateTime.UtcNow.Year}-{(count + 1):D4}";
         patient.CreatedAt = DateTime.UtcNow;
         patient.UpdatedAt = DateTime.UtcNow;
         patient.IsActive = true;
-
-        await _db.Patients.InsertOneAsync(patient);
-        return patient;
+        return await _repo.CreateAsync(patient);
     }
 
-    public async Task<bool> UpdateAsync(string id, Patient updated)
+    public Task<bool> UpdateAsync(string id, Patient updated)
     {
-        updated.Id = id;
         updated.UpdatedAt = DateTime.UtcNow;
-        var result = await _db.Patients.ReplaceOneAsync(p => p.Id == id, updated);
-        return result.ModifiedCount > 0;
+        return _repo.UpdateAsync(id, updated);
     }
 
-    public async Task<bool> DeleteAsync(string id)
-    {
-        var update = Builders<Patient>.Update
-            .Set(p => p.IsActive, false)
-            .Set(p => p.UpdatedAt, DateTime.UtcNow);
-        var result = await _db.Patients.UpdateOneAsync(p => p.Id == id, update);
-        return result.ModifiedCount > 0;
-    }
+    public Task<bool> DeleteAsync(string id) => _repo.DeleteAsync(id);
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Activity } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../shared/AuthContext';
 
 export default function Login() {
   const [username, setUsername] = useState('admin');

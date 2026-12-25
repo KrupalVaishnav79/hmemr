@@ -1,75 +1,59 @@
-using Hmemr.Core.Infrastructure;
 using Hmemr.Core.Models;
-using MongoDB.Driver;
+using Hmemr.Core.Repositories.Interfaces;
 
 namespace Hmemr.Core.Services;
 
 public class BillingService
 {
-    private readonly MongoDbContext _db;
+    private readonly IBillRepository _bills;
+    private readonly IPatientRepository _patients;
+    private readonly ISettingsRepository _settings;
 
-    public BillingService(MongoDbContext db)
+    public BillingService(IBillRepository bills, IPatientRepository patients, ISettingsRepository settings)
     {
-        _db = db;
+        _bills = bills;
+        _patients = patients;
+        _settings = settings;
     }
 
-    public async Task<List<Bill>> GetAllAsync() =>
-        await _db.Bills.Find(b => b.IsActive)
-            .SortByDescending(b => b.CreatedAt)
-            .ToListAsync();
-
-    public async Task<Bill?> GetByIdAsync(string id) =>
-        await _db.Bills.Find(b => b.Id == id && b.IsActive).FirstOrDefaultAsync();
+    public Task<List<Bill>> GetAllAsync() => _bills.GetAllAsync();
+    public Task<Bill?> GetByIdAsync(string id) => _bills.GetByIdAsync(id);
 
     public async Task<Bill> CreateAsync(Bill bill)
     {
-        var patient = await _db.Patients.Find(p => p.Id == bill.PatientId).FirstOrDefaultAsync();
+        var patient = await _patients.GetByIdAsync(bill.PatientId);
         if (patient != null)
         {
             bill.PatientName = patient.FullName;
             bill.PatientCode = patient.PatientCode;
         }
 
-        var settings = await _db.Settings.Find(_ => true).FirstOrDefaultAsync();
-        var taxRate = settings?.TaxRatePercent ?? 0;
+        var settings = await _settings.GetAsync();
+        var taxRate = settings.TaxRatePercent;
 
         bill.SubTotal = bill.Items.Sum(i => i.Quantity * i.UnitPrice);
         var taxable = Math.Max(0, bill.SubTotal - bill.Discount);
         bill.TaxAmount = Math.Round(taxable * (taxRate / 100m), 2);
         bill.TotalAmount = taxable + bill.TaxAmount;
 
-        if (bill.PaidAmount >= bill.TotalAmount)
-            bill.PaymentStatus = "Paid";
-        else if (bill.PaidAmount > 0)
-            bill.PaymentStatus = "Partial";
-        else
-            bill.PaymentStatus = "Pending";
+        bill.PaymentStatus = bill.PaidAmount >= bill.TotalAmount ? "Paid" : (bill.PaidAmount > 0 ? "Partial" : "Pending");
 
-        var count = await _db.Bills.CountDocumentsAsync(_ => true);
+        var count = await _bills.CountAsync();
         bill.InvoiceNumber = $"INV-{DateTime.UtcNow.Year}-{(count + 1):D4}";
         bill.CreatedAt = DateTime.UtcNow;
         bill.UpdatedAt = DateTime.UtcNow;
         bill.IsActive = true;
 
-        await _db.Bills.InsertOneAsync(bill);
-        return bill;
+        return await _bills.CreateAsync(bill);
     }
 
     public async Task<bool> RecordPaymentAsync(string id, decimal paidAmount, string paymentMode)
     {
-        var bill = await GetByIdAsync(id);
+        var bill = await _bills.GetByIdAsync(id);
         if (bill == null) return false;
 
         var newPaid = bill.PaidAmount + paidAmount;
         var status = newPaid >= bill.TotalAmount ? "Paid" : (newPaid > 0 ? "Partial" : "Pending");
-
-        var update = Builders<Bill>.Update
-            .Set(b => b.PaidAmount, newPaid)
-            .Set(b => b.PaymentMode, paymentMode)
-            .Set(b => b.PaymentStatus, status)
-            .Set(b => b.UpdatedAt, DateTime.UtcNow);
-
-        var result = await _db.Bills.UpdateOneAsync(b => b.Id == id, update);
-        return result.ModifiedCount > 0;
+        return await _bills.RecordPaymentAsync(id, newPaid, paymentMode, status);
     }
 }

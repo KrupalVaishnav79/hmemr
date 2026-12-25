@@ -1,67 +1,54 @@
-using Hmemr.Core.Infrastructure;
 using Hmemr.Core.Models;
-using MongoDB.Driver;
+using Hmemr.Core.Repositories.Interfaces;
 
 namespace Hmemr.Core.Services;
 
 public class DoctorService
 {
-    private readonly MongoDbContext _db;
+    private readonly IDoctorRepository _doctors;
+    private readonly IDepartmentRepository _departments;
 
-    public DoctorService(MongoDbContext db)
+    public DoctorService(IDoctorRepository doctors, IDepartmentRepository departments)
     {
-        _db = db;
+        _doctors = doctors;
+        _departments = departments;
     }
 
-    public async Task<List<Doctor>> GetAllAsync() =>
-        await _db.Doctors.Find(d => d.IsActive).SortBy(d => d.FullName).ToListAsync();
-
-    public async Task<Doctor?> GetByIdAsync(string id) =>
-        await _db.Doctors.Find(d => d.Id == id && d.IsActive).FirstOrDefaultAsync();
+    public Task<List<Doctor>> GetAllAsync() => _doctors.GetAllAsync();
+    public Task<Doctor?> GetByIdAsync(string id) => _doctors.GetByIdAsync(id);
 
     public async Task<Doctor> CreateAsync(Doctor doctor)
     {
         if (!string.IsNullOrWhiteSpace(doctor.DepartmentId))
         {
-            var dept = await _db.Departments.Find(d => d.Id == doctor.DepartmentId).FirstOrDefaultAsync();
+            var dept = await _departments.GetByIdAsync(doctor.DepartmentId);
             if (dept != null) doctor.DepartmentName = dept.Name;
         }
         doctor.CreatedAt = DateTime.UtcNow;
         doctor.UpdatedAt = DateTime.UtcNow;
         doctor.IsActive = true;
-        await _db.Doctors.InsertOneAsync(doctor);
-        return doctor;
+        return await _doctors.CreateAsync(doctor);
     }
 
     public async Task<bool> UpdateAsync(string id, Doctor updated)
     {
-        updated.Id = id;
         updated.UpdatedAt = DateTime.UtcNow;
         if (!string.IsNullOrWhiteSpace(updated.DepartmentId))
         {
-            var dept = await _db.Departments.Find(d => d.Id == updated.DepartmentId).FirstOrDefaultAsync();
+            var dept = await _departments.GetByIdAsync(updated.DepartmentId);
             if (dept != null) updated.DepartmentName = dept.Name;
         }
-        var result = await _db.Doctors.ReplaceOneAsync(d => d.Id == id, updated);
-        return result.ModifiedCount > 0;
+        return await _doctors.UpdateAsync(id, updated);
     }
 
-    public async Task<bool> DeleteAsync(string id)
-    {
-        var update = Builders<Doctor>.Update.Set(d => d.IsActive, false).Set(d => d.UpdatedAt, DateTime.UtcNow);
-        var result = await _db.Doctors.UpdateOneAsync(d => d.Id == id, update);
-        return result.ModifiedCount > 0;
-    }
+    public Task<bool> DeleteAsync(string id) => _doctors.DeleteAsync(id);
+    public Task<List<Department>> GetDepartmentsAsync() => _departments.GetAllAsync();
 
-    public async Task<List<Department>> GetDepartmentsAsync() =>
-        await _db.Departments.Find(d => d.IsActive).SortBy(d => d.Name).ToListAsync();
-
-    public async Task<Department> CreateDepartmentAsync(Department dept)
+    public Task<Department> CreateDepartmentAsync(Department dept)
     {
         dept.CreatedAt = DateTime.UtcNow;
         dept.UpdatedAt = DateTime.UtcNow;
         dept.IsActive = true;
-        await _db.Departments.InsertOneAsync(dept);
-        return dept;
+        return _departments.CreateAsync(dept);
     }
 }

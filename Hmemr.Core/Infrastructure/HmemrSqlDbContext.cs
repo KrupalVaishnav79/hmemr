@@ -1,0 +1,77 @@
+using System.Text.Json;
+using Hmemr.Core.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+
+namespace Hmemr.Core.Infrastructure;
+
+/// <summary>
+/// Unified EF Core DbContext supporting both MSSQL (SQL Server) and MySQL.
+/// </summary>
+public class HmemrSqlDbContext : DbContext
+{
+    public HmemrSqlDbContext(DbContextOptions<HmemrSqlDbContext> options) : base(options) { }
+
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<Department> Departments => Set<Department>();
+    public DbSet<Doctor> Doctors => Set<Doctor>();
+    public DbSet<Patient> Patients => Set<Patient>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<ClinicalNote> ClinicalNotes => Set<ClinicalNote>();
+    public DbSet<Bill> Bills => Set<Bill>();
+    public DbSet<HospitalSettings> Settings => Set<HospitalSettings>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.Permissions)
+            .HasConversion(JsonConverter<List<string>>());
+
+        modelBuilder.Entity<Role>()
+            .Property(r => r.Permissions)
+            .HasConversion(JsonConverter<List<string>>());
+
+        modelBuilder.Entity<Patient>(entity =>
+        {
+            entity.Property(p => p.Addresses).HasConversion(JsonConverter<List<PatientAddress>>());
+            entity.Property(p => p.Guarantor).HasConversion(JsonConverter<PatientGuarantor>());
+            entity.Property(p => p.Insurances).HasConversion(JsonConverter<List<PatientInsurance>>());
+            entity.Property(p => p.KinEmergencyContacts).HasConversion(JsonConverter<List<KinEmergencyContact>>());
+        });
+
+        modelBuilder.Entity<ClinicalNote>(entity =>
+        {
+            entity.Property(n => n.Vitals).HasConversion(JsonConverter<VitalSigns>());
+            entity.Property(n => n.Prescriptions).HasConversion(JsonConverter<List<PrescriptionItem>>());
+        });
+
+        modelBuilder.Entity<Bill>(entity =>
+        {
+            entity.Property(b => b.Items).HasConversion(JsonConverter<List<BillItem>>());
+            entity.Property(b => b.SubTotal).HasPrecision(18, 2);
+            entity.Property(b => b.Discount).HasPrecision(18, 2);
+            entity.Property(b => b.TaxAmount).HasPrecision(18, 2);
+            entity.Property(b => b.TotalAmount).HasPrecision(18, 2);
+            entity.Property(b => b.PaidAmount).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<Doctor>()
+            .Property(d => d.ConsultationFee)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<HospitalSettings>()
+            .Property(s => s.TaxRatePercent)
+            .HasPrecision(5, 2);
+    }
+
+    private static ValueConverter<T, string> JsonConverter<T>() where T : new()
+    {
+        return new ValueConverter<T, string>(
+            v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+            v => string.IsNullOrWhiteSpace(v) ? new T() : (JsonSerializer.Deserialize<T>(v, (JsonSerializerOptions?)null) ?? new T())
+        );
+    }
+}

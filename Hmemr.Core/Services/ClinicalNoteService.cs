@@ -1,37 +1,36 @@
-using Hmemr.Core.Infrastructure;
 using Hmemr.Core.Models;
-using MongoDB.Driver;
+using Hmemr.Core.Repositories.Interfaces;
 
 namespace Hmemr.Core.Services;
 
 public class ClinicalNoteService
 {
-    private readonly MongoDbContext _db;
+    private readonly IClinicalNoteRepository _notes;
+    private readonly IPatientRepository _patients;
+    private readonly IDoctorRepository _doctors;
+    private readonly IAppointmentRepository _appointments;
 
-    public ClinicalNoteService(MongoDbContext db)
+    public ClinicalNoteService(
+        IClinicalNoteRepository notes,
+        IPatientRepository patients,
+        IDoctorRepository doctors,
+        IAppointmentRepository appointments)
     {
-        _db = db;
+        _notes = notes;
+        _patients = patients;
+        _doctors = doctors;
+        _appointments = appointments;
     }
 
-    public async Task<List<ClinicalNote>> GetByPatientAsync(string patientId) =>
-        await _db.ClinicalNotes
-            .Find(n => n.PatientId == patientId && n.IsActive)
-            .SortByDescending(n => n.VisitDate)
-            .ToListAsync();
-
-    public async Task<List<ClinicalNote>> GetRecentAsync(int limit = 30) =>
-        await _db.ClinicalNotes
-            .Find(n => n.IsActive)
-            .SortByDescending(n => n.VisitDate)
-            .Limit(limit)
-            .ToListAsync();
+    public Task<List<ClinicalNote>> GetByPatientAsync(string patientId) => _notes.GetByPatientAsync(patientId);
+    public Task<List<ClinicalNote>> GetRecentAsync(int limit = 30) => _notes.GetRecentAsync(limit);
 
     public async Task<ClinicalNote> CreateAsync(ClinicalNote note)
     {
-        var patient = await _db.Patients.Find(p => p.Id == note.PatientId).FirstOrDefaultAsync();
+        var patient = await _patients.GetByIdAsync(note.PatientId);
         if (patient != null) note.PatientName = patient.FullName;
 
-        var doctor = await _db.Doctors.Find(d => d.Id == note.DoctorId).FirstOrDefaultAsync();
+        var doctor = await _doctors.GetByIdAsync(note.DoctorId);
         if (doctor != null) note.DoctorName = doctor.FullName;
 
         note.VisitDate = DateTime.UtcNow;
@@ -39,16 +38,11 @@ public class ClinicalNoteService
         note.UpdatedAt = DateTime.UtcNow;
         note.IsActive = true;
 
-        await _db.ClinicalNotes.InsertOneAsync(note);
+        var created = await _notes.CreateAsync(note);
 
         if (!string.IsNullOrWhiteSpace(note.AppointmentId))
-        {
-            var aptUpdate = Builders<Appointment>.Update
-                .Set(a => a.Status, "Completed")
-                .Set(a => a.UpdatedAt, DateTime.UtcNow);
-            await _db.Appointments.UpdateOneAsync(a => a.Id == note.AppointmentId, aptUpdate);
-        }
+            await _appointments.UpdateStatusAsync(note.AppointmentId, "Completed");
 
-        return note;
+        return created;
     }
 }

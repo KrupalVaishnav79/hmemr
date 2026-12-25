@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Edit2, Plus, Search, Trash2 } from 'lucide-react';
-import apiClient from '../api/apiClient';
+import apiClient from '../shared/apiClient';
 
 const createEmptyPatient = () => ({
   salutation: 'Mr.',

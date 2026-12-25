@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
-import apiClient from '../api/apiClient';
+import apiClient from '../shared/apiClient';
 
 export default function ClinicalWorkbench() {
   const [notes, setNotes] = useState([]);

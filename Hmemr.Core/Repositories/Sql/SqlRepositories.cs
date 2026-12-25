@@ -1,0 +1,309 @@
+using Hmemr.Core.Infrastructure;
+using Hmemr.Core.Models;
+using Hmemr.Core.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using MongoDB.Bson;
+
+namespace Hmemr.Core.Repositories.Sql;
+
+public class SqlPatientRepository : IPatientRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlPatientRepository(HmemrSqlDbContext db) => _db = db;
+
+    public async Task<List<Patient>> GetAllAsync(string? search = null)
+    {
+        var query = _db.Patients.Where(p => p.IsActive);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = search.ToLower();
+            query = query.Where(p =>
+                p.FirstName.ToLower().Contains(s) ||
+                p.MiddleName.ToLower().Contains(s) ||
+                p.LastName.ToLower().Contains(s) ||
+                p.PatientCode.ToLower().Contains(s) ||
+                p.PhoneNumber.ToLower().Contains(s) ||
+                p.PANNumber.ToLower().Contains(s));
+        }
+        return await query.OrderByDescending(p => p.CreatedAt).ToListAsync();
+    }
+
+    public Task<Patient?> GetByIdAsync(string id) =>
+        _db.Patients.FirstOrDefaultAsync(p => p.Id == id && p.IsActive);
+
+    public async Task<long> CountAsync() =>
+        await _db.Patients.LongCountAsync(p => p.IsActive);
+
+    public async Task<Patient> CreateAsync(Patient patient)
+    {
+        if (string.IsNullOrWhiteSpace(patient.Id)) patient.Id = ObjectId.GenerateNewId().ToString();
+        _db.Patients.Add(patient);
+        await _db.SaveChangesAsync();
+        return patient;
+    }
+
+    public async Task<bool> UpdateAsync(string id, Patient patient)
+    {
+        var existing = await _db.Patients.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+        if (existing == null) return false;
+        patient.Id = id;
+        _db.Patients.Update(patient);
+        return await _db.SaveChangesAsync() > 0;
+    }
+
+    public async Task<bool> DeleteAsync(string id)
+    {
+        var existing = await _db.Patients.FirstOrDefaultAsync(p => p.Id == id);
+        if (existing == null) return false;
+        existing.IsActive = false;
+        existing.UpdatedAt = DateTime.UtcNow;
+        return await _db.SaveChangesAsync() > 0;
+    }
+}
+
+public class SqlDoctorRepository : IDoctorRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlDoctorRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<Doctor>> GetAllAsync() =>
+        _db.Doctors.Where(d => d.IsActive).OrderBy(d => d.FullName).ToListAsync();
+
+    public Task<Doctor?> GetByIdAsync(string id) =>
+        _db.Doctors.FirstOrDefaultAsync(d => d.Id == id && d.IsActive);
+
+    public async Task<long> CountAsync() =>
+        await _db.Doctors.LongCountAsync(d => d.IsActive);
+
+    public async Task<Doctor> CreateAsync(Doctor doctor)
+    {
+        if (string.IsNullOrWhiteSpace(doctor.Id)) doctor.Id = ObjectId.GenerateNewId().ToString();
+        _db.Doctors.Add(doctor);
+        await _db.SaveChangesAsync();
+        return doctor;
+    }
+
+    public async Task<bool> UpdateAsync(string id, Doctor doctor)
+    {
+        var existing = await _db.Doctors.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);
+        if (existing == null) return false;
+        doctor.Id = id;
+        _db.Doctors.Update(doctor);
+        return await _db.SaveChangesAsync() > 0;
+    }
+
+    public async Task<bool> DeleteAsync(string id)
+    {
+        var existing = await _db.Doctors.FirstOrDefaultAsync(d => d.Id == id);
+        if (existing == null) return false;
+        existing.IsActive = false;
+        existing.UpdatedAt = DateTime.UtcNow;
+        return await _db.SaveChangesAsync() > 0;
+    }
+}
+
+public class SqlDepartmentRepository : IDepartmentRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlDepartmentRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<Department>> GetAllAsync() =>
+        _db.Departments.Where(d => d.IsActive).OrderBy(d => d.Name).ToListAsync();
+
+    public Task<Department?> GetByIdAsync(string id) =>
+        _db.Departments.FirstOrDefaultAsync(d => d.Id == id && d.IsActive);
+
+    public async Task<Department> CreateAsync(Department department)
+    {
+        if (string.IsNullOrWhiteSpace(department.Id)) department.Id = ObjectId.GenerateNewId().ToString();
+        _db.Departments.Add(department);
+        await _db.SaveChangesAsync();
+        return department;
+    }
+}
+
+public class SqlAppointmentRepository : IAppointmentRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlAppointmentRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<Appointment>> GetAllAsync(DateTime? date = null, string? doctorId = null, string? status = null)
+    {
+        var query = _db.Appointments.Where(a => a.IsActive);
+        if (date.HasValue)
+        {
+            var start = date.Value.Date;
+            var end = start.AddDays(1);
+            query = query.Where(a => a.AppointmentDate >= start && a.AppointmentDate < end);
+        }
+        if (!string.IsNullOrWhiteSpace(doctorId)) query = query.Where(a => a.DoctorId == doctorId);
+        if (!string.IsNullOrWhiteSpace(status)) query = query.Where(a => a.Status == status);
+        return query.OrderByDescending(a => a.AppointmentDate).ThenBy(a => a.TokenNumber).ToListAsync();
+    }
+
+    public Task<List<Appointment>> GetRecentAsync(int limit = 5) =>
+        _db.Appointments.Where(a => a.IsActive).OrderByDescending(a => a.CreatedAt).Take(limit).ToListAsync();
+
+    public Task<long> CountAsync() => _db.Appointments.LongCountAsync();
+
+    public Task<long> CountByDoctorDateAsync(string doctorId, DateTime date)
+    {
+        var start = date.Date;
+        var end = start.AddDays(1);
+        return _db.Appointments.LongCountAsync(a => a.DoctorId == doctorId && a.AppointmentDate >= start && a.AppointmentDate < end);
+    }
+
+    public Task<long> CountByDateAsync(DateTime date)
+    {
+        var start = date.Date;
+        var end = start.AddDays(1);
+        return _db.Appointments.LongCountAsync(a => a.IsActive && a.AppointmentDate >= start && a.AppointmentDate < end);
+    }
+
+    public async Task<Appointment> CreateAsync(Appointment appointment)
+    {
+        if (string.IsNullOrWhiteSpace(appointment.Id)) appointment.Id = ObjectId.GenerateNewId().ToString();
+        _db.Appointments.Add(appointment);
+        await _db.SaveChangesAsync();
+        return appointment;
+    }
+
+    public async Task<bool> UpdateStatusAsync(string id, string status)
+    {
+        var existing = await _db.Appointments.FirstOrDefaultAsync(a => a.Id == id);
+        if (existing == null) return false;
+        existing.Status = status;
+        existing.UpdatedAt = DateTime.UtcNow;
+        return await _db.SaveChangesAsync() > 0;
+    }
+}
+
+public class SqlClinicalNoteRepository : IClinicalNoteRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlClinicalNoteRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<ClinicalNote>> GetRecentAsync(int limit = 30) =>
+        _db.ClinicalNotes.Where(n => n.IsActive).OrderByDescending(n => n.VisitDate).Take(limit).ToListAsync();
+
+    public Task<List<ClinicalNote>> GetByPatientAsync(string patientId) =>
+        _db.ClinicalNotes.Where(n => n.PatientId == patientId && n.IsActive).OrderByDescending(n => n.VisitDate).ToListAsync();
+
+    public async Task<ClinicalNote> CreateAsync(ClinicalNote note)
+    {
+        if (string.IsNullOrWhiteSpace(note.Id)) note.Id = ObjectId.GenerateNewId().ToString();
+        _db.ClinicalNotes.Add(note);
+        await _db.SaveChangesAsync();
+        return note;
+    }
+}
+
+public class SqlBillRepository : IBillRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlBillRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<Bill>> GetAllAsync() =>
+        _db.Bills.Where(b => b.IsActive).OrderByDescending(b => b.CreatedAt).ToListAsync();
+
+    public Task<Bill?> GetByIdAsync(string id) =>
+        _db.Bills.FirstOrDefaultAsync(b => b.Id == id && b.IsActive);
+
+    public Task<long> CountAsync() => _db.Bills.LongCountAsync();
+
+    public async Task<Bill> CreateAsync(Bill bill)
+    {
+        if (string.IsNullOrWhiteSpace(bill.Id)) bill.Id = ObjectId.GenerateNewId().ToString();
+        _db.Bills.Add(bill);
+        await _db.SaveChangesAsync();
+        return bill;
+    }
+
+    public async Task<bool> RecordPaymentAsync(string id, decimal newPaidAmount, string paymentMode, string paymentStatus)
+    {
+        var existing = await _db.Bills.FirstOrDefaultAsync(b => b.Id == id);
+        if (existing == null) return false;
+        existing.PaidAmount = newPaidAmount;
+        existing.PaymentMode = paymentMode;
+        existing.PaymentStatus = paymentStatus;
+        existing.UpdatedAt = DateTime.UtcNow;
+        return await _db.SaveChangesAsync() > 0;
+    }
+}
+
+public class SqlUserRepository : IUserRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlUserRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<User?> GetByUsernameAsync(string username) =>
+        _db.Users.FirstOrDefaultAsync(u => u.Username == username && u.IsActive);
+
+    public Task<List<User>> GetAllAsync() =>
+        _db.Users.Where(u => u.IsActive).OrderBy(u => u.FullName).ToListAsync();
+
+    public Task<long> CountAsync() => _db.Users.LongCountAsync();
+
+    public async Task<User> CreateAsync(User user)
+    {
+        if (string.IsNullOrWhiteSpace(user.Id)) user.Id = ObjectId.GenerateNewId().ToString();
+        _db.Users.Add(user);
+        await _db.SaveChangesAsync();
+        return user;
+    }
+
+    public async Task<bool> DeleteAsync(string id)
+    {
+        var existing = await _db.Users.FirstOrDefaultAsync(u => u.Id == id);
+        if (existing == null) return false;
+        existing.IsActive = false;
+        existing.UpdatedAt = DateTime.UtcNow;
+        return await _db.SaveChangesAsync() > 0;
+    }
+}
+
+public class SqlRoleRepository : IRoleRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlRoleRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<Role>> GetAllAsync() => _db.Roles.Where(r => r.IsActive).ToListAsync();
+    public Task<Role?> GetByNameAsync(string name) => _db.Roles.FirstOrDefaultAsync(r => r.Name == name);
+    public Task<long> CountAsync() => _db.Roles.LongCountAsync();
+
+    public async Task CreateManyAsync(IEnumerable<Role> roles)
+    {
+        foreach (var r in roles)
+        {
+            if (string.IsNullOrWhiteSpace(r.Id)) r.Id = ObjectId.GenerateNewId().ToString();
+        }
+        _db.Roles.AddRange(roles);
+        await _db.SaveChangesAsync();
+    }
+}
+
+public class SqlSettingsRepository : ISettingsRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlSettingsRepository(HmemrSqlDbContext db) => _db = db;
+
+    public async Task<HospitalSettings> GetAsync() =>
+        await _db.Settings.FirstOrDefaultAsync() ?? new HospitalSettings();
+
+    public async Task<HospitalSettings> SaveAsync(HospitalSettings settings)
+    {
+        var existing = await _db.Settings.AsNoTracking().FirstOrDefaultAsync();
+        if (existing == null)
+        {
+            if (string.IsNullOrWhiteSpace(settings.Id)) settings.Id = ObjectId.GenerateNewId().ToString();
+            _db.Settings.Add(settings);
+            await _db.SaveChangesAsync();
+            return settings;
+        }
+        settings.Id = existing.Id;
+        settings.UpdatedAt = DateTime.UtcNow;
+        _db.Settings.Update(settings);
+        await _db.SaveChangesAsync();
+        return settings;
+    }
+}

@@ -1,48 +1,39 @@
-using Hmemr.Core.Infrastructure;
 using Hmemr.Core.Models;
-using MongoDB.Driver;
+using Hmemr.Core.Repositories.Interfaces;
 
 namespace Hmemr.Core.Services;
 
 public class UserService
 {
-    private readonly MongoDbContext _db;
+    private readonly IUserRepository _users;
+    private readonly IRoleRepository _roles;
 
-    public UserService(MongoDbContext db)
+    public UserService(IUserRepository users, IRoleRepository roles)
     {
-        _db = db;
+        _users = users;
+        _roles = roles;
     }
 
     public async Task<User?> ValidateCredentialsAsync(string username, string password)
     {
-        var user = await _db.Users.Find(u => u.Username == username && u.IsActive).FirstOrDefaultAsync();
+        var user = await _users.GetByUsernameAsync(username);
         if (user == null) return null;
         return BCrypt.Net.BCrypt.Verify(password, user.PasswordHash) ? user : null;
     }
 
-    public async Task<List<User>> GetAllUsersAsync() =>
-        await _db.Users.Find(u => u.IsActive).SortBy(u => u.FullName).ToListAsync();
+    public Task<List<User>> GetAllUsersAsync() => _users.GetAllAsync();
 
     public async Task<User> CreateUserAsync(User user, string plainPassword)
     {
-        var role = await _db.Roles.Find(r => r.Name == user.Role).FirstOrDefaultAsync();
+        var role = await _roles.GetByNameAsync(user.Role);
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(plainPassword);
         user.Permissions = role?.Permissions ?? new List<string>();
         user.CreatedAt = DateTime.UtcNow;
         user.UpdatedAt = DateTime.UtcNow;
         user.IsActive = true;
-
-        await _db.Users.InsertOneAsync(user);
-        return user;
+        return await _users.CreateAsync(user);
     }
 
-    public async Task<bool> DeleteUserAsync(string id)
-    {
-        var update = Builders<User>.Update.Set(u => u.IsActive, false).Set(u => u.UpdatedAt, DateTime.UtcNow);
-        var result = await _db.Users.UpdateOneAsync(u => u.Id == id, update);
-        return result.ModifiedCount > 0;
-    }
-
-    public async Task<List<Role>> GetRolesAsync() =>
-        await _db.Roles.Find(r => r.IsActive).ToListAsync();
+    public Task<bool> DeleteUserAsync(string id) => _users.DeleteAsync(id);
+    public Task<List<Role>> GetRolesAsync() => _roles.GetAllAsync();
 }

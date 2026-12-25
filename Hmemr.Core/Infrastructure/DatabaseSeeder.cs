@@ -1,23 +1,35 @@
 using Hmemr.Core.Models;
-using MongoDB.Driver;
+using Hmemr.Core.Repositories.Interfaces;
 
 namespace Hmemr.Core.Infrastructure;
 
 public class DatabaseSeeder
 {
-    private readonly MongoDbContext _db;
+    private readonly IRoleRepository _roles;
+    private readonly IUserRepository _users;
+    private readonly IDepartmentRepository _departments;
+    private readonly IDoctorRepository _doctors;
+    private readonly ISettingsRepository _settings;
 
-    public DatabaseSeeder(MongoDbContext db)
+    public DatabaseSeeder(
+        IRoleRepository roles,
+        IUserRepository users,
+        IDepartmentRepository departments,
+        IDoctorRepository doctors,
+        ISettingsRepository settings)
     {
-        _db = db;
+        _roles = roles;
+        _users = users;
+        _departments = departments;
+        _doctors = doctors;
+        _settings = settings;
     }
 
     public async Task SeedAsync()
     {
-        // 1. Seed Roles if empty
-        if (await _db.Roles.CountDocumentsAsync(_ => true) == 0)
+        if (await _roles.CountAsync() == 0)
         {
-            var roles = new List<Role>
+            await _roles.CreateManyAsync(new List<Role>
             {
                 new()
                 {
@@ -43,14 +55,12 @@ public class DatabaseSeeder
                     Description = "Manage invoices and payments",
                     Permissions = new() { "patients.view", "billing.manage" }
                 }
-            };
-            await _db.Roles.InsertManyAsync(roles);
+            });
         }
 
-        // 2. Seed Default Admin User if empty
-        if (await _db.Users.CountDocumentsAsync(_ => true) == 0)
+        if (await _users.CountAsync() == 0)
         {
-            var admin = new User
+            await _users.CreateAsync(new User
             {
                 Username = "admin",
                 Email = "admin@hmemr.local",
@@ -59,9 +69,9 @@ public class DatabaseSeeder
                 Role = "Admin",
                 Permissions = new() { "users.manage", "patients.manage", "doctors.manage", "appointments.manage", "clinical.manage", "billing.manage", "settings.manage" },
                 Phone = "9876543210"
-            };
+            });
 
-            var doctorUser = new User
+            await _users.CreateAsync(new User
             {
                 Username = "doctor",
                 Email = "doctor@hmemr.local",
@@ -70,9 +80,9 @@ public class DatabaseSeeder
                 Role = "Doctor",
                 Permissions = new() { "patients.view", "appointments.view", "clinical.manage" },
                 Phone = "9876543211"
-            };
+            });
 
-            var receptionUser = new User
+            await _users.CreateAsync(new User
             {
                 Username = "reception",
                 Email = "reception@hmemr.local",
@@ -81,59 +91,48 @@ public class DatabaseSeeder
                 Role = "Receptionist",
                 Permissions = new() { "patients.manage", "appointments.manage", "billing.manage" },
                 Phone = "9876543212"
-            };
-
-            await _db.Users.InsertManyAsync(new[] { admin, doctorUser, receptionUser });
+            });
         }
 
-        // 3. Seed Departments if empty
-        if (await _db.Departments.CountDocumentsAsync(_ => true) == 0)
+        if ((await _departments.GetAllAsync()).Count == 0)
         {
-            var departments = new List<Department>
-            {
-                new() { Name = "General Medicine", Code = "GEN", Description = "Primary care and internal medicine" },
-                new() { Name = "Cardiology", Code = "CARD", Description = "Heart and cardiovascular care" },
-                new() { Name = "Orthopedics", Code = "ORTHO", Description = "Bone, joint, and spine care" },
-                new() { Name = "Pediatrics", Code = "PED", Description = "Child and infant healthcare" }
-            };
-            await _db.Departments.InsertManyAsync(departments);
+            var gen = await _departments.CreateAsync(new Department { Name = "General Medicine", Code = "GEN", Description = "Primary care and internal medicine" });
+            var card = await _departments.CreateAsync(new Department { Name = "Cardiology", Code = "CARD", Description = "Heart and cardiovascular care" });
+            await _departments.CreateAsync(new Department { Name = "Orthopedics", Code = "ORTHO", Description = "Bone, joint, and spine care" });
+            await _departments.CreateAsync(new Department { Name = "Pediatrics", Code = "PED", Description = "Child and infant healthcare" });
 
-            // Seed initial doctors linked to departments
-            if (await _db.Doctors.CountDocumentsAsync(_ => true) == 0)
+            if (await _doctors.CountAsync() == 0)
             {
-                var doctors = new List<Doctor>
+                await _doctors.CreateAsync(new Doctor
                 {
-                    new()
-                    {
-                        FullName = "Dr. Aarav Patel",
-                        DepartmentId = departments[0].Id,
-                        DepartmentName = departments[0].Name,
-                        Specialization = "General Physician",
-                        Qualification = "MBBS, MD",
-                        ConsultationFee = 500,
-                        Phone = "9876543211",
-                        Email = "aarav.patel@hmemr.local"
-                    },
-                    new()
-                    {
-                        FullName = "Dr. Meera Desai",
-                        DepartmentId = departments[1].Id,
-                        DepartmentName = departments[1].Name,
-                        Specialization = "Cardiologist",
-                        Qualification = "MBBS, DM (Cardiology)",
-                        ConsultationFee = 1000,
-                        Phone = "9876543215",
-                        Email = "meera.desai@hmemr.local"
-                    }
-                };
-                await _db.Doctors.InsertManyAsync(doctors);
+                    FullName = "Dr. Aarav Patel",
+                    DepartmentId = gen.Id,
+                    DepartmentName = gen.Name,
+                    Specialization = "General Physician",
+                    Qualification = "MBBS, MD",
+                    ConsultationFee = 500,
+                    Phone = "9876543211",
+                    Email = "aarav.patel@hmemr.local"
+                });
+
+                await _doctors.CreateAsync(new Doctor
+                {
+                    FullName = "Dr. Meera Desai",
+                    DepartmentId = card.Id,
+                    DepartmentName = card.Name,
+                    Specialization = "Cardiologist",
+                    Qualification = "MBBS, DM (Cardiology)",
+                    ConsultationFee = 1000,
+                    Phone = "9876543215",
+                    Email = "meera.desai@hmemr.local"
+                });
             }
         }
 
-        // 4. Seed Hospital Settings if empty
-        if (await _db.Settings.CountDocumentsAsync(_ => true) == 0)
+        var currentSettings = await _settings.GetAsync();
+        if (string.IsNullOrWhiteSpace(currentSettings.Id))
         {
-            await _db.Settings.InsertOneAsync(new HospitalSettings());
+            await _settings.SaveAsync(new HospitalSettings());
         }
     }
 }

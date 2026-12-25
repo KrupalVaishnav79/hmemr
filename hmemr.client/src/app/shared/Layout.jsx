@@ -11,7 +11,7 @@ import {
   Users,
   FileText,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../shared/AuthContext';
 
 export default function Layout() {
   const { user, logout } = useAuth();

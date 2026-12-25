@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
-import apiClient from '../api/apiClient';
-import { useAuth } from '../context/AuthContext';
+import apiClient from '../shared/apiClient';
+import { useAuth } from '../shared/AuthContext';
 
 export default function Doctors() {
   const { user } = useAuth();

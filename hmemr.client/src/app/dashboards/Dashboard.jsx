@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import apiClient from '../api/apiClient';
+import apiClient from '../shared/apiClient';
 
 export default function Dashboard() {
   const [summary, setSummary] = useState(null);
