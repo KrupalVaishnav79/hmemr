@@ -10,19 +10,22 @@ public class DatabaseSeeder
     private readonly IDepartmentRepository _departments;
     private readonly IDoctorRepository _doctors;
     private readonly ISettingsRepository _settings;
+    private readonly IBillingServiceItemRepository _serviceItems;
 
     public DatabaseSeeder(
         IRoleRepository roles,
         IUserRepository users,
         IDepartmentRepository departments,
         IDoctorRepository doctors,
-        ISettingsRepository settings)
+        ISettingsRepository settings,
+        IBillingServiceItemRepository serviceItems)
     {
         _roles = roles;
         _users = users;
         _departments = departments;
         _doctors = doctors;
         _settings = settings;
+        _serviceItems = serviceItems;
     }
 
     public async Task SeedAsync()
@@ -133,6 +136,20 @@ public class DatabaseSeeder
         if (string.IsNullOrWhiteSpace(currentSettings.Id))
         {
             await _settings.SaveAsync(new HospitalSettings());
+        }
+
+        if (await _serviceItems.CountAsync() == 0)
+        {
+            await _serviceItems.CreateManyAsync(new List<BillingServiceItem>
+            {
+                new() { ServiceCode = "SRV-001", ServiceName = "OPD Consultation", Category = "Consultation", Price = 500 },
+                new() { ServiceCode = "SRV-002", ServiceName = "Complete Blood Count (CBC)", Category = "Lab", Price = 350 },
+                new() { ServiceCode = "SRV-003", ServiceName = "Lipid Profile", Category = "Lab", Price = 800 },
+                new() { ServiceCode = "SRV-004", ServiceName = "X-Ray Chest PA", Category = "Radiology", Price = 450 },
+                new() { ServiceCode = "SRV-005", ServiceName = "ECG (12-Lead)", Category = "Procedure", Price = 300 },
+                new() { ServiceCode = "SRV-006", ServiceName = "Wound Dressing / Minor Procedure", Category = "Procedure", Price = 250 },
+                new() { ServiceCode = "SRV-007", ServiceName = "General Ward Bed Charge (Per Day)", Category = "BedCharge", Price = 1200 }
+            });
         }
     }
 }

@@ -283,3 +283,47 @@ public class MongoSettingsRepository : ISettingsRepository
         return settings;
     }
 }
+
+public class MongoBillingServiceItemRepository : IBillingServiceItemRepository
+{
+    private readonly MongoDbContext _db;
+    public MongoBillingServiceItemRepository(MongoDbContext db) => _db = db;
+
+    public async Task<List<BillingServiceItem>> GetAllAsync() =>
+        await _db.BillingServiceItems.Find(s => s.IsActive).SortBy(s => s.Category).ThenBy(s => s.ServiceName).ToListAsync();
+
+    public async Task<long> CountAsync() =>
+        await _db.BillingServiceItems.CountDocumentsAsync(_ => true);
+
+    public async Task<BillingServiceItem> CreateAsync(BillingServiceItem item)
+    {
+        await _db.BillingServiceItems.InsertOneAsync(item);
+        return item;
+    }
+
+    public async Task CreateManyAsync(IEnumerable<BillingServiceItem> items) =>
+        await _db.BillingServiceItems.InsertManyAsync(items);
+}
+
+public class MongoPatientDepositRepository : IPatientDepositRepository
+{
+    private readonly MongoDbContext _db;
+    public MongoPatientDepositRepository(MongoDbContext db) => _db = db;
+
+    public async Task<List<PatientDeposit>> GetAllAsync(string? patientId = null)
+    {
+        var filter = Builders<PatientDeposit>.Filter.Eq(d => d.IsActive, true);
+        if (!string.IsNullOrWhiteSpace(patientId))
+            filter &= Builders<PatientDeposit>.Filter.Eq(d => d.PatientId, patientId);
+        return await _db.PatientDeposits.Find(filter).SortByDescending(d => d.CreatedAt).ToListAsync();
+    }
+
+    public async Task<long> CountAsync() =>
+        await _db.PatientDeposits.CountDocumentsAsync(_ => true);
+
+    public async Task<PatientDeposit> CreateAsync(PatientDeposit deposit)
+    {
+        await _db.PatientDeposits.InsertOneAsync(deposit);
+        return deposit;
+    }
+}

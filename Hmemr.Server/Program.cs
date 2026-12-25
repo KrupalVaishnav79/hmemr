@@ -44,6 +44,8 @@ else
     builder.Services.AddScoped<IAppointmentRepository, MongoAppointmentRepository>();
     builder.Services.AddScoped<IClinicalNoteRepository, MongoClinicalNoteRepository>();
     builder.Services.AddScoped<IBillRepository, MongoBillRepository>();
+    builder.Services.AddScoped<IBillingServiceItemRepository, MongoBillingServiceItemRepository>();
+    builder.Services.AddScoped<IPatientDepositRepository, MongoPatientDepositRepository>();
     builder.Services.AddScoped<IUserRepository, MongoUserRepository>();
     builder.Services.AddScoped<IRoleRepository, MongoRoleRepository>();
     builder.Services.AddScoped<ISettingsRepository, MongoSettingsRepository>();
@@ -135,6 +137,8 @@ static void RegisterSqlRepositories(IServiceCollection services)
     services.AddScoped<IAppointmentRepository, SqlAppointmentRepository>();
     services.AddScoped<IClinicalNoteRepository, SqlClinicalNoteRepository>();
     services.AddScoped<IBillRepository, SqlBillRepository>();
+    services.AddScoped<IBillingServiceItemRepository, SqlBillingServiceItemRepository>();
+    services.AddScoped<IPatientDepositRepository, SqlPatientDepositRepository>();
     services.AddScoped<IUserRepository, SqlUserRepository>();
     services.AddScoped<IRoleRepository, SqlRoleRepository>();
     services.AddScoped<ISettingsRepository, SqlSettingsRepository>();

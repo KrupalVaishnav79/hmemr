@@ -78,3 +78,18 @@ public interface ISettingsRepository
     Task<HospitalSettings> GetAsync();
     Task<HospitalSettings> SaveAsync(HospitalSettings settings);
 }
+
+public interface IBillingServiceItemRepository
+{
+    Task<List<BillingServiceItem>> GetAllAsync();
+    Task<long> CountAsync();
+    Task<BillingServiceItem> CreateAsync(BillingServiceItem item);
+    Task CreateManyAsync(IEnumerable<BillingServiceItem> items);
+}
+
+public interface IPatientDepositRepository
+{
+    Task<List<PatientDeposit>> GetAllAsync(string? patientId = null);
+    Task<long> CountAsync();
+    Task<PatientDeposit> CreateAsync(PatientDeposit deposit);
+}

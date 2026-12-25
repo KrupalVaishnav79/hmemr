@@ -307,3 +307,55 @@ public class SqlSettingsRepository : ISettingsRepository
         return settings;
     }
 }
+
+public class SqlBillingServiceItemRepository : IBillingServiceItemRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlBillingServiceItemRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<BillingServiceItem>> GetAllAsync() =>
+        _db.BillingServiceItems.Where(s => s.IsActive).OrderBy(s => s.Category).ThenBy(s => s.ServiceName).ToListAsync();
+
+    public Task<long> CountAsync() => _db.BillingServiceItems.LongCountAsync();
+
+    public async Task<BillingServiceItem> CreateAsync(BillingServiceItem item)
+    {
+        if (string.IsNullOrWhiteSpace(item.Id)) item.Id = ObjectId.GenerateNewId().ToString();
+        _db.BillingServiceItems.Add(item);
+        await _db.SaveChangesAsync();
+        return item;
+    }
+
+    public async Task CreateManyAsync(IEnumerable<BillingServiceItem> items)
+    {
+        foreach (var item in items)
+        {
+            if (string.IsNullOrWhiteSpace(item.Id)) item.Id = ObjectId.GenerateNewId().ToString();
+        }
+        _db.BillingServiceItems.AddRange(items);
+        await _db.SaveChangesAsync();
+    }
+}
+
+public class SqlPatientDepositRepository : IPatientDepositRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlPatientDepositRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<PatientDeposit>> GetAllAsync(string? patientId = null)
+    {
+        var query = _db.PatientDeposits.Where(d => d.IsActive);
+        if (!string.IsNullOrWhiteSpace(patientId)) query = query.Where(d => d.PatientId == patientId);
+        return query.OrderByDescending(d => d.CreatedAt).ToListAsync();
+    }
+
+    public Task<long> CountAsync() => _db.PatientDeposits.LongCountAsync();
+
+    public async Task<PatientDeposit> CreateAsync(PatientDeposit deposit)
+    {
+        if (string.IsNullOrWhiteSpace(deposit.Id)) deposit.Id = ObjectId.GenerateNewId().ToString();
+        _db.PatientDeposits.Add(deposit);
+        await _db.SaveChangesAsync();
+        return deposit;
+    }
+}
