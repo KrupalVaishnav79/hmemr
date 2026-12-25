@@ -442,3 +442,67 @@ public class MongoPharmacyInvoiceRepository : IPharmacyInvoiceRepository
         return invoice;
     }
 }
+
+public class MongoWardBedRepository : IWardBedRepository
+{
+    private readonly MongoDbContext _db;
+    public MongoWardBedRepository(MongoDbContext db) => _db = db;
+
+    public async Task<List<WardBed>> GetAllAsync() =>
+        await _db.WardBeds.Find(b => b.IsActive).SortBy(b => b.WardName).ThenBy(b => b.BedCode).ToListAsync();
+
+    public async Task<WardBed?> GetByIdAsync(string id) =>
+        await _db.WardBeds.Find(b => b.Id == id && b.IsActive).FirstOrDefaultAsync();
+
+    public async Task<long> CountAsync() =>
+        await _db.WardBeds.CountDocumentsAsync(_ => true);
+
+    public async Task<WardBed> CreateAsync(WardBed bed)
+    {
+        await _db.WardBeds.InsertOneAsync(bed);
+        return bed;
+    }
+
+    public async Task CreateManyAsync(IEnumerable<WardBed> beds) =>
+        await _db.WardBeds.InsertManyAsync(beds);
+
+    public async Task<bool> UpdateAsync(string id, WardBed bed)
+    {
+        bed.Id = id;
+        var res = await _db.WardBeds.ReplaceOneAsync(b => b.Id == id, bed);
+        return res.ModifiedCount > 0;
+    }
+}
+
+public class MongoAdmissionRepository : IAdmissionRepository
+{
+    private readonly MongoDbContext _db;
+    public MongoAdmissionRepository(MongoDbContext db) => _db = db;
+
+    public async Task<List<Admission>> GetAllAsync(string? status = null)
+    {
+        var filter = Builders<Admission>.Filter.Eq(a => a.IsActive, true);
+        if (!string.IsNullOrWhiteSpace(status))
+            filter &= Builders<Admission>.Filter.Eq(a => a.Status, status);
+        return await _db.Admissions.Find(filter).SortByDescending(a => a.AdmissionDate).ToListAsync();
+    }
+
+    public async Task<Admission?> GetByIdAsync(string id) =>
+        await _db.Admissions.Find(a => a.Id == id && a.IsActive).FirstOrDefaultAsync();
+
+    public async Task<long> CountAsync() =>
+        await _db.Admissions.CountDocumentsAsync(_ => true);
+
+    public async Task<Admission> CreateAsync(Admission admission)
+    {
+        await _db.Admissions.InsertOneAsync(admission);
+        return admission;
+    }
+
+    public async Task<bool> UpdateAsync(string id, Admission admission)
+    {
+        admission.Id = id;
+        var res = await _db.Admissions.ReplaceOneAsync(a => a.Id == id, admission);
+        return res.ModifiedCount > 0;
+    }
+}

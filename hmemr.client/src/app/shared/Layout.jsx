@@ -13,6 +13,7 @@ import {
   FlaskConical,
   Scan,
   Pill,
+  BedDouble,
 } from 'lucide-react';
 import { useAuth } from '../shared/AuthContext';
 
@@ -30,6 +31,7 @@ export default function Layout() {
     { to: '/patients', label: 'Patients', icon: Users },
     { to: '/appointments', label: 'Appointments', icon: Calendar },
     { to: '/clinical', label: 'Clinical / EMR', icon: FileText },
+    { to: '/adt', label: 'ADT / IPD', icon: BedDouble },
     { to: '/labs', label: 'Laboratory', icon: FlaskConical },
     { to: '/radiology', label: 'Radiology', icon: Scan },
     { to: '/pharmacy', label: 'Pharmacy', icon: Pill },

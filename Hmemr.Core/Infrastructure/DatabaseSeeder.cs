@@ -12,6 +12,7 @@ public class DatabaseSeeder
     private readonly ISettingsRepository _settings;
     private readonly IBillingServiceItemRepository _serviceItems;
     private readonly IMedicineRepository _medicines;
+    private readonly IWardBedRepository _beds;
 
     public DatabaseSeeder(
         IRoleRepository roles,
@@ -20,7 +21,8 @@ public class DatabaseSeeder
         IDoctorRepository doctors,
         ISettingsRepository settings,
         IBillingServiceItemRepository serviceItems,
-        IMedicineRepository medicines)
+        IMedicineRepository medicines,
+        IWardBedRepository beds)
     {
         _roles = roles;
         _users = users;
@@ -29,6 +31,7 @@ public class DatabaseSeeder
         _settings = settings;
         _serviceItems = serviceItems;
         _medicines = medicines;
+        _beds = beds;
     }
 
     public async Task SeedAsync()
@@ -164,6 +167,19 @@ public class DatabaseSeeder
                 new() { MedicineCode = "MED-003", MedicineName = "Pantoprazole 40mg", GenericName = "Pantoprazole", Category = "Tablet", BatchNumber = "PAN-26C", StockQuantity = 200, UnitPrice = 6.00m, ExpiryDate = DateTime.UtcNow.AddMonths(20) },
                 new() { MedicineCode = "MED-004", MedicineName = "Azithromycin 500mg", GenericName = "Azithromycin", Category = "Tablet", BatchNumber = "AZM-26D", StockQuantity = 100, UnitPrice = 22.00m, ExpiryDate = DateTime.UtcNow.AddMonths(12) },
                 new() { MedicineCode = "MED-005", MedicineName = "Cetirizine 10mg", GenericName = "Cetirizine", Category = "Tablet", BatchNumber = "CTZ-26E", StockQuantity = 300, UnitPrice = 3.00m, ExpiryDate = DateTime.UtcNow.AddMonths(24) }
+            });
+        }
+
+        if (await _beds.CountAsync() == 0)
+        {
+            await _beds.CreateManyAsync(new List<WardBed>
+            {
+                new() { WardName = "General Ward", BedCode = "GEN-01", DailyRate = 1200 },
+                new() { WardName = "General Ward", BedCode = "GEN-02", DailyRate = 1200 },
+                new() { WardName = "Semi-Private", BedCode = "SEMI-01", DailyRate = 2500 },
+                new() { WardName = "Private Room", BedCode = "PVT-01", DailyRate = 4500 },
+                new() { WardName = "ICU", BedCode = "ICU-01", DailyRate = 7500 },
+                new() { WardName = "ICU", BedCode = "ICU-02", DailyRate = 7500 }
             });
         }
     }

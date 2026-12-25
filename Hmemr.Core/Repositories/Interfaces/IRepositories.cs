@@ -128,3 +128,22 @@ public interface IPharmacyInvoiceRepository
     Task<long> CountAsync();
     Task<PharmacyInvoice> CreateAsync(PharmacyInvoice invoice);
 }
+
+public interface IWardBedRepository
+{
+    Task<List<WardBed>> GetAllAsync();
+    Task<WardBed?> GetByIdAsync(string id);
+    Task<long> CountAsync();
+    Task<WardBed> CreateAsync(WardBed bed);
+    Task CreateManyAsync(IEnumerable<WardBed> beds);
+    Task<bool> UpdateAsync(string id, WardBed bed);
+}
+
+public interface IAdmissionRepository
+{
+    Task<List<Admission>> GetAllAsync(string? status = null);
+    Task<Admission?> GetByIdAsync(string id);
+    Task<long> CountAsync();
+    Task<Admission> CreateAsync(Admission admission);
+    Task<bool> UpdateAsync(string id, Admission admission);
+}

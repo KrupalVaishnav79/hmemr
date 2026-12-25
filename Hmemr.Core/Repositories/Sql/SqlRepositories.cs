@@ -489,3 +489,79 @@ public class SqlPharmacyInvoiceRepository : IPharmacyInvoiceRepository
         return invoice;
     }
 }
+
+public class SqlWardBedRepository : IWardBedRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlWardBedRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<WardBed>> GetAllAsync() =>
+        _db.WardBeds.Where(b => b.IsActive).OrderBy(b => b.WardName).ThenBy(b => b.BedCode).ToListAsync();
+
+    public Task<WardBed?> GetByIdAsync(string id) =>
+        _db.WardBeds.FirstOrDefaultAsync(b => b.Id == id && b.IsActive);
+
+    public Task<long> CountAsync() => _db.WardBeds.LongCountAsync();
+
+    public async Task<WardBed> CreateAsync(WardBed bed)
+    {
+        if (string.IsNullOrWhiteSpace(bed.Id)) bed.Id = ObjectId.GenerateNewId().ToString();
+        _db.WardBeds.Add(bed);
+        await _db.SaveChangesAsync();
+        return bed;
+    }
+
+    public async Task CreateManyAsync(IEnumerable<WardBed> beds)
+    {
+        foreach (var b in beds)
+        {
+            if (string.IsNullOrWhiteSpace(b.Id)) b.Id = ObjectId.GenerateNewId().ToString();
+        }
+        _db.WardBeds.AddRange(beds);
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task<bool> UpdateAsync(string id, WardBed bed)
+    {
+        var existing = await _db.WardBeds.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id);
+        if (existing == null) return false;
+        bed.Id = id;
+        _db.WardBeds.Update(bed);
+        return await _db.SaveChangesAsync() > 0;
+    }
+}
+
+public class SqlAdmissionRepository : IAdmissionRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlAdmissionRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<Admission>> GetAllAsync(string? status = null)
+    {
+        var query = _db.Admissions.Where(a => a.IsActive);
+        if (!string.IsNullOrWhiteSpace(status)) query = query.Where(a => a.Status == status);
+        return query.OrderByDescending(a => a.AdmissionDate).ToListAsync();
+    }
+
+    public Task<Admission?> GetByIdAsync(string id) =>
+        _db.Admissions.FirstOrDefaultAsync(a => a.Id == id && a.IsActive);
+
+    public Task<long> CountAsync() => _db.Admissions.LongCountAsync();
+
+    public async Task<Admission> CreateAsync(Admission admission)
+    {
+        if (string.IsNullOrWhiteSpace(admission.Id)) admission.Id = ObjectId.GenerateNewId().ToString();
+        _db.Admissions.Add(admission);
+        await _db.SaveChangesAsync();
+        return admission;
+    }
+
+    public async Task<bool> UpdateAsync(string id, Admission admission)
+    {
+        var existing = await _db.Admissions.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id);
+        if (existing == null) return false;
+        admission.Id = id;
+        _db.Admissions.Update(admission);
+        return await _db.SaveChangesAsync() > 0;
+    }
+}

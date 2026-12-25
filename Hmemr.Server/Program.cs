@@ -50,6 +50,8 @@ else
     builder.Services.AddScoped<IRadiologyRepository, MongoRadiologyRepository>();
     builder.Services.AddScoped<IMedicineRepository, MongoMedicineRepository>();
     builder.Services.AddScoped<IPharmacyInvoiceRepository, MongoPharmacyInvoiceRepository>();
+    builder.Services.AddScoped<IWardBedRepository, MongoWardBedRepository>();
+    builder.Services.AddScoped<IAdmissionRepository, MongoAdmissionRepository>();
     builder.Services.AddScoped<IUserRepository, MongoUserRepository>();
     builder.Services.AddScoped<IRoleRepository, MongoRoleRepository>();
     builder.Services.AddScoped<ISettingsRepository, MongoSettingsRepository>();
@@ -65,6 +67,7 @@ builder.Services.AddScoped<ClinicalNoteService>();
 builder.Services.AddScoped<BillingService>();
 builder.Services.AddScoped<DiagnosticsService>();
 builder.Services.AddScoped<PharmacyService>();
+builder.Services.AddScoped<AdtService>();
 
 // 4. Configure JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>() ?? new JwtSettings();
@@ -149,6 +152,8 @@ static void RegisterSqlRepositories(IServiceCollection services)
     services.AddScoped<IRadiologyRepository, SqlRadiologyRepository>();
     services.AddScoped<IMedicineRepository, SqlMedicineRepository>();
     services.AddScoped<IPharmacyInvoiceRepository, SqlPharmacyInvoiceRepository>();
+    services.AddScoped<IWardBedRepository, SqlWardBedRepository>();
+    services.AddScoped<IAdmissionRepository, SqlAdmissionRepository>();
     services.AddScoped<IUserRepository, SqlUserRepository>();
     services.AddScoped<IRoleRepository, SqlRoleRepository>();
     services.AddScoped<ISettingsRepository, SqlSettingsRepository>();
