@@ -359,3 +359,73 @@ public class SqlPatientDepositRepository : IPatientDepositRepository
         return deposit;
     }
 }
+
+public class SqlLabRepository : ILabRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlLabRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<LabRequisition>> GetAllAsync(string? status = null)
+    {
+        var query = _db.LabRequisitions.Where(l => l.IsActive);
+        if (!string.IsNullOrWhiteSpace(status)) query = query.Where(l => l.Status == status);
+        return query.OrderByDescending(l => l.CreatedAt).ToListAsync();
+    }
+
+    public Task<LabRequisition?> GetByIdAsync(string id) =>
+        _db.LabRequisitions.FirstOrDefaultAsync(l => l.Id == id && l.IsActive);
+
+    public Task<long> CountAsync() => _db.LabRequisitions.LongCountAsync();
+
+    public async Task<LabRequisition> CreateAsync(LabRequisition req)
+    {
+        if (string.IsNullOrWhiteSpace(req.Id)) req.Id = ObjectId.GenerateNewId().ToString();
+        _db.LabRequisitions.Add(req);
+        await _db.SaveChangesAsync();
+        return req;
+    }
+
+    public async Task<bool> UpdateAsync(string id, LabRequisition req)
+    {
+        var existing = await _db.LabRequisitions.AsNoTracking().FirstOrDefaultAsync(l => l.Id == id);
+        if (existing == null) return false;
+        req.Id = id;
+        _db.LabRequisitions.Update(req);
+        return await _db.SaveChangesAsync() > 0;
+    }
+}
+
+public class SqlRadiologyRepository : IRadiologyRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlRadiologyRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<RadiologyRequisition>> GetAllAsync(string? status = null)
+    {
+        var query = _db.RadiologyRequisitions.Where(r => r.IsActive);
+        if (!string.IsNullOrWhiteSpace(status)) query = query.Where(r => r.Status == status);
+        return query.OrderByDescending(r => r.CreatedAt).ToListAsync();
+    }
+
+    public Task<RadiologyRequisition?> GetByIdAsync(string id) =>
+        _db.RadiologyRequisitions.FirstOrDefaultAsync(r => r.Id == id && r.IsActive);
+
+    public Task<long> CountAsync() => _db.RadiologyRequisitions.LongCountAsync();
+
+    public async Task<RadiologyRequisition> CreateAsync(RadiologyRequisition req)
+    {
+        if (string.IsNullOrWhiteSpace(req.Id)) req.Id = ObjectId.GenerateNewId().ToString();
+        _db.RadiologyRequisitions.Add(req);
+        await _db.SaveChangesAsync();
+        return req;
+    }
+
+    public async Task<bool> UpdateAsync(string id, RadiologyRequisition req)
+    {
+        var existing = await _db.RadiologyRequisitions.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
+        if (existing == null) return false;
+        req.Id = id;
+        _db.RadiologyRequisitions.Update(req);
+        return await _db.SaveChangesAsync() > 0;
+    }
+}

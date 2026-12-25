@@ -10,6 +10,8 @@ import {
   UserCog,
   Users,
   FileText,
+  FlaskConical,
+  Scan,
 } from 'lucide-react';
 import { useAuth } from '../shared/AuthContext';
 
@@ -27,7 +29,9 @@ export default function Layout() {
     { to: '/patients', label: 'Patients', icon: Users },
     { to: '/appointments', label: 'Appointments', icon: Calendar },
     { to: '/clinical', label: 'Clinical / EMR', icon: FileText },
-    { to: '/billing', label: 'OPD Billing', icon: CreditCard },
+    { to: '/labs', label: 'Laboratory', icon: FlaskConical },
+    { to: '/radiology', label: 'Radiology', icon: Scan },
+    { to: '/billing', label: 'Billing', icon: CreditCard },
     { to: '/doctors', label: 'Doctors & Depts', icon: Stethoscope },
   ];
 

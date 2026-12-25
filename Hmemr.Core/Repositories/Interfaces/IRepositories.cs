@@ -93,3 +93,21 @@ public interface IPatientDepositRepository
     Task<long> CountAsync();
     Task<PatientDeposit> CreateAsync(PatientDeposit deposit);
 }
+
+public interface ILabRepository
+{
+    Task<List<LabRequisition>> GetAllAsync(string? status = null);
+    Task<LabRequisition?> GetByIdAsync(string id);
+    Task<long> CountAsync();
+    Task<LabRequisition> CreateAsync(LabRequisition req);
+    Task<bool> UpdateAsync(string id, LabRequisition req);
+}
+
+public interface IRadiologyRepository
+{
+    Task<List<RadiologyRequisition>> GetAllAsync(string? status = null);
+    Task<RadiologyRequisition?> GetByIdAsync(string id);
+    Task<long> CountAsync();
+    Task<RadiologyRequisition> CreateAsync(RadiologyRequisition req);
+    Task<bool> UpdateAsync(string id, RadiologyRequisition req);
+}

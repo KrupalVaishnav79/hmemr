@@ -327,3 +327,69 @@ public class MongoPatientDepositRepository : IPatientDepositRepository
         return deposit;
     }
 }
+
+public class MongoLabRepository : ILabRepository
+{
+    private readonly MongoDbContext _db;
+    public MongoLabRepository(MongoDbContext db) => _db = db;
+
+    public async Task<List<LabRequisition>> GetAllAsync(string? status = null)
+    {
+        var filter = Builders<LabRequisition>.Filter.Eq(l => l.IsActive, true);
+        if (!string.IsNullOrWhiteSpace(status))
+            filter &= Builders<LabRequisition>.Filter.Eq(l => l.Status, status);
+        return await _db.LabRequisitions.Find(filter).SortByDescending(l => l.CreatedAt).ToListAsync();
+    }
+
+    public async Task<LabRequisition?> GetByIdAsync(string id) =>
+        await _db.LabRequisitions.Find(l => l.Id == id && l.IsActive).FirstOrDefaultAsync();
+
+    public async Task<long> CountAsync() =>
+        await _db.LabRequisitions.CountDocumentsAsync(_ => true);
+
+    public async Task<LabRequisition> CreateAsync(LabRequisition req)
+    {
+        await _db.LabRequisitions.InsertOneAsync(req);
+        return req;
+    }
+
+    public async Task<bool> UpdateAsync(string id, LabRequisition req)
+    {
+        req.Id = id;
+        var res = await _db.LabRequisitions.ReplaceOneAsync(l => l.Id == id, req);
+        return res.ModifiedCount > 0;
+    }
+}
+
+public class MongoRadiologyRepository : IRadiologyRepository
+{
+    private readonly MongoDbContext _db;
+    public MongoRadiologyRepository(MongoDbContext db) => _db = db;
+
+    public async Task<List<RadiologyRequisition>> GetAllAsync(string? status = null)
+    {
+        var filter = Builders<RadiologyRequisition>.Filter.Eq(r => r.IsActive, true);
+        if (!string.IsNullOrWhiteSpace(status))
+            filter &= Builders<RadiologyRequisition>.Filter.Eq(r => r.Status, status);
+        return await _db.RadiologyRequisitions.Find(filter).SortByDescending(r => r.CreatedAt).ToListAsync();
+    }
+
+    public async Task<RadiologyRequisition?> GetByIdAsync(string id) =>
+        await _db.RadiologyRequisitions.Find(r => r.Id == id && r.IsActive).FirstOrDefaultAsync();
+
+    public async Task<long> CountAsync() =>
+        await _db.RadiologyRequisitions.CountDocumentsAsync(_ => true);
+
+    public async Task<RadiologyRequisition> CreateAsync(RadiologyRequisition req)
+    {
+        await _db.RadiologyRequisitions.InsertOneAsync(req);
+        return req;
+    }
+
+    public async Task<bool> UpdateAsync(string id, RadiologyRequisition req)
+    {
+        req.Id = id;
+        var res = await _db.RadiologyRequisitions.ReplaceOneAsync(r => r.Id == id, req);
+        return res.ModifiedCount > 0;
+    }
+}

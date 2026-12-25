@@ -24,5 +24,7 @@ public class MongoDbContext
     public IMongoCollection<Bill> Bills => _database.GetCollection<Bill>("Bills");
     public IMongoCollection<BillingServiceItem> BillingServiceItems => _database.GetCollection<BillingServiceItem>("BillingServiceItems");
     public IMongoCollection<PatientDeposit> PatientDeposits => _database.GetCollection<PatientDeposit>("PatientDeposits");
+    public IMongoCollection<LabRequisition> LabRequisitions => _database.GetCollection<LabRequisition>("LabRequisitions");
+    public IMongoCollection<RadiologyRequisition> RadiologyRequisitions => _database.GetCollection<RadiologyRequisition>("RadiologyRequisitions");
     public IMongoCollection<HospitalSettings> Settings => _database.GetCollection<HospitalSettings>("HospitalSettings");
 }
