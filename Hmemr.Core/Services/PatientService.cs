@@ -21,9 +21,11 @@ public class PatientService
             var regex = new MongoDB.Bson.BsonRegularExpression(search, "i");
             filter &= Builders<Patient>.Filter.Or(
                 Builders<Patient>.Filter.Regex(p => p.FirstName, regex),
+                Builders<Patient>.Filter.Regex(p => p.MiddleName, regex),
                 Builders<Patient>.Filter.Regex(p => p.LastName, regex),
                 Builders<Patient>.Filter.Regex(p => p.PatientCode, regex),
-                Builders<Patient>.Filter.Regex(p => p.Phone, regex)
+                Builders<Patient>.Filter.Regex(p => p.PhoneNumber, regex),
+                Builders<Patient>.Filter.Regex(p => p.PANNumber, regex)
             );
         }
 
