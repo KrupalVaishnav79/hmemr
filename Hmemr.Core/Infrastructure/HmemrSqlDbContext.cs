@@ -30,6 +30,18 @@ public class HmemrSqlDbContext : DbContext
     public DbSet<Admission> Admissions => Set<Admission>();
     public DbSet<InventoryItem> InventoryItems => Set<InventoryItem>();
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+    public DbSet<EmergencyCase> EmergencyCases => Set<EmergencyCase>();
+    public DbSet<OtBooking> OtBookings => Set<OtBooking>();
+    public DbSet<MaternityRecord> MaternityRecords => Set<MaternityRecord>();
+    public DbSet<AccountingVoucher> AccountingVouchers => Set<AccountingVoucher>();
+    public DbSet<PayrollRecord> PayrollRecords => Set<PayrollRecord>();
+    public DbSet<DoctorIncentive> DoctorIncentives => Set<DoctorIncentive>();
+    public DbSet<InsuranceClaim> InsuranceClaims => Set<InsuranceClaim>();
+    public DbSet<SsuScheme> SsuSchemes => Set<SsuScheme>();
+    public DbSet<VaccinationRecord> VaccinationRecords => Set<VaccinationRecord>();
+    public DbSet<WardSupplyRequest> WardSupplyRequests => Set<WardSupplyRequest>();
+    public DbSet<CssdLog> CssdLogs => Set<CssdLog>();
+    public DbSet<FixedAsset> FixedAssets => Set<FixedAsset>();
     public DbSet<HospitalSettings> Settings => Set<HospitalSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -131,6 +143,28 @@ public class HmemrSqlDbContext : DbContext
             e.Property(p => p.Items).HasConversion(JsonConverter<List<PurchaseOrderItem>>());
             e.Property(p => p.TotalAmount).HasPrecision(18, 2);
         });
+
+        modelBuilder.Entity<AccountingVoucher>().Property(a => a.Amount).HasPrecision(18, 2);
+        modelBuilder.Entity<PayrollRecord>(e =>
+        {
+            e.Property(p => p.BasicSalary).HasPrecision(18, 2);
+            e.Property(p => p.Allowances).HasPrecision(18, 2);
+            e.Property(p => p.Deductions).HasPrecision(18, 2);
+            e.Property(p => p.NetSalary).HasPrecision(18, 2);
+        });
+        modelBuilder.Entity<DoctorIncentive>(e =>
+        {
+            e.Property(d => d.TotalBilledAmount).HasPrecision(18, 2);
+            e.Property(d => d.CommissionPercent).HasPrecision(5, 2);
+            e.Property(d => d.IncentiveAmount).HasPrecision(18, 2);
+        });
+        modelBuilder.Entity<InsuranceClaim>(e =>
+        {
+            e.Property(c => c.ClaimedAmount).HasPrecision(18, 2);
+            e.Property(c => c.ApprovedAmount).HasPrecision(18, 2);
+        });
+        modelBuilder.Entity<SsuScheme>().Property(s => s.DiscountPercent).HasPrecision(5, 2);
+        modelBuilder.Entity<FixedAsset>().Property(f => f.PurchaseCost).HasPrecision(18, 2);
     }
 
     private static ValueConverter<T, string> JsonConverter<T>() where T : new()

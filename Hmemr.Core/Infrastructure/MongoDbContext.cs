@@ -32,5 +32,17 @@ public class MongoDbContext
     public IMongoCollection<Admission> Admissions => _database.GetCollection<Admission>("Admissions");
     public IMongoCollection<InventoryItem> InventoryItems => _database.GetCollection<InventoryItem>("InventoryItems");
     public IMongoCollection<PurchaseOrder> PurchaseOrders => _database.GetCollection<PurchaseOrder>("PurchaseOrders");
+    public IMongoCollection<EmergencyCase> EmergencyCases => _database.GetCollection<EmergencyCase>("EmergencyCases");
+    public IMongoCollection<OtBooking> OtBookings => _database.GetCollection<OtBooking>("OtBookings");
+    public IMongoCollection<MaternityRecord> MaternityRecords => _database.GetCollection<MaternityRecord>("MaternityRecords");
+    public IMongoCollection<AccountingVoucher> AccountingVouchers => _database.GetCollection<AccountingVoucher>("AccountingVouchers");
+    public IMongoCollection<PayrollRecord> PayrollRecords => _database.GetCollection<PayrollRecord>("PayrollRecords");
+    public IMongoCollection<DoctorIncentive> DoctorIncentives => _database.GetCollection<DoctorIncentive>("DoctorIncentives");
+    public IMongoCollection<InsuranceClaim> InsuranceClaims => _database.GetCollection<InsuranceClaim>("InsuranceClaims");
+    public IMongoCollection<SsuScheme> SsuSchemes => _database.GetCollection<SsuScheme>("SsuSchemes");
+    public IMongoCollection<VaccinationRecord> VaccinationRecords => _database.GetCollection<VaccinationRecord>("VaccinationRecords");
+    public IMongoCollection<WardSupplyRequest> WardSupplyRequests => _database.GetCollection<WardSupplyRequest>("WardSupplyRequests");
+    public IMongoCollection<CssdLog> CssdLogs => _database.GetCollection<CssdLog>("CssdLogs");
+    public IMongoCollection<FixedAsset> FixedAssets => _database.GetCollection<FixedAsset>("FixedAssets");
     public IMongoCollection<HospitalSettings> Settings => _database.GetCollection<HospitalSettings>("HospitalSettings");
 }

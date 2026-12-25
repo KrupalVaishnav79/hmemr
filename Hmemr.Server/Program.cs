@@ -57,6 +57,7 @@ else
     builder.Services.AddScoped<IUserRepository, MongoUserRepository>();
     builder.Services.AddScoped<IRoleRepository, MongoRoleRepository>();
     builder.Services.AddScoped<ISettingsRepository, MongoSettingsRepository>();
+    builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(MongoGenericRepository<>));
 }
 
 // 3. Register Business Services & Seeder
@@ -162,4 +163,5 @@ static void RegisterSqlRepositories(IServiceCollection services)
     services.AddScoped<IUserRepository, SqlUserRepository>();
     services.AddScoped<IRoleRepository, SqlRoleRepository>();
     services.AddScoped<ISettingsRepository, SqlSettingsRepository>();
+    services.AddScoped(typeof(IGenericRepository<>), typeof(SqlGenericRepository<>));
 }

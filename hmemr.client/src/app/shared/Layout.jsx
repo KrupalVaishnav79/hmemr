@@ -1,23 +1,30 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
+  Ambulance,
+  Baby,
+  BarChart3,
+  BedDouble,
+  BookOpen,
+  Boxes,
   Calendar,
   CreditCard,
-  LayoutDashboard,
-  LogOut,
-  Settings,
-  Stethoscope,
-  UserCog,
-  Users,
   FileText,
   FlaskConical,
-  Scan,
+  LayoutDashboard,
+  LogOut,
   Pill,
-  BedDouble,
-  Boxes,
-  BarChart3,
+  Scan,
+  Scissors,
+  Settings,
+  ShieldCheck,
+  Stethoscope,
+  Syringe,
+  UserCog,
+  Users,
+  Wallet,
 } from 'lucide-react';
-import { useAuth } from '../shared/AuthContext';
+import { useAuth } from './AuthContext';
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -33,12 +40,19 @@ export default function Layout() {
     { to: '/patients', label: 'Patients', icon: Users },
     { to: '/appointments', label: 'Appointments', icon: Calendar },
     { to: '/clinical', label: 'Clinical / EMR', icon: FileText },
+    { to: '/emergency', label: 'Emergency (ER)', icon: Ambulance },
     { to: '/adt', label: 'ADT / IPD', icon: BedDouble },
+    { to: '/ot', label: 'Operation Theatre', icon: Scissors },
+    { to: '/maternity', label: 'Maternity', icon: Baby },
     { to: '/labs', label: 'Laboratory', icon: FlaskConical },
     { to: '/radiology', label: 'Radiology', icon: Scan },
     { to: '/pharmacy', label: 'Pharmacy', icon: Pill },
     { to: '/inventory', label: 'Inventory', icon: Boxes },
     { to: '/billing', label: 'Billing', icon: CreditCard },
+    { to: '/insurance', label: 'Insurance & SSU', icon: ShieldCheck },
+    { to: '/accounting', label: 'Accounting', icon: BookOpen },
+    { to: '/payroll', label: 'Payroll & Incentives', icon: Wallet },
+    { to: '/operations', label: 'Vaccination / CSSD', icon: Syringe },
     { to: '/reports', label: 'MIS Reports', icon: BarChart3 },
     { to: '/doctors', label: 'Doctors & Depts', icon: Stethoscope },
   ];
@@ -50,7 +64,7 @@ export default function Layout() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <aside className="sidebar" style={{ overflowY: 'auto' }}>
         <div className="sidebar-brand">
           <Activity size={26} color="#2dd4bf" />
           <div>
@@ -76,7 +90,7 @@ export default function Layout() {
           })}
         </nav>
 
-        <button className="btn btn-secondary" onClick={handleLogout} style={{ width: '100%', justifyContent: 'center' }}>
+        <button className="btn btn-secondary" onClick={handleLogout} style={{ width: '100%', justifyContent: 'center', marginTop: 12 }}>
           <LogOut size={16} />
           Logout
         </button>
