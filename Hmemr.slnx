@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Hmemr.Core/Hmemr.Core.csproj" />
+  <Project Path="Hmemr.Server/Hmemr.Server.csproj" />
+</Solution>

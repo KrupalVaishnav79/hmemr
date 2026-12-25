@@ -1,0 +1,6 @@
+@Hmemr.Server_HostAddress = http://localhost:5288
+
+GET {{Hmemr.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

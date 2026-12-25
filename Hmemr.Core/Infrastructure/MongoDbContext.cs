@@ -1,0 +1,26 @@
+using Hmemr.Core.Models;
+using Microsoft.Extensions.Options;
+using MongoDB.Driver;
+
+namespace Hmemr.Core.Infrastructure;
+
+public class MongoDbContext
+{
+    private readonly IMongoDatabase _database;
+
+    public MongoDbContext(IOptions<MongoDbSettings> settings)
+    {
+        var client = new MongoClient(settings.Value.ConnectionString);
+        _database = client.GetDatabase(settings.Value.DatabaseName);
+    }
+
+    public IMongoCollection<User> Users => _database.GetCollection<User>("Users");
+    public IMongoCollection<Role> Roles => _database.GetCollection<Role>("Roles");
+    public IMongoCollection<Department> Departments => _database.GetCollection<Department>("Departments");
+    public IMongoCollection<Doctor> Doctors => _database.GetCollection<Doctor>("Doctors");
+    public IMongoCollection<Patient> Patients => _database.GetCollection<Patient>("Patients");
+    public IMongoCollection<Appointment> Appointments => _database.GetCollection<Appointment>("Appointments");
+    public IMongoCollection<ClinicalNote> ClinicalNotes => _database.GetCollection<ClinicalNote>("ClinicalNotes");
+    public IMongoCollection<Bill> Bills => _database.GetCollection<Bill>("Bills");
+    public IMongoCollection<HospitalSettings> Settings => _database.GetCollection<HospitalSettings>("HospitalSettings");
+}
