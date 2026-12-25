@@ -429,3 +429,63 @@ public class SqlRadiologyRepository : IRadiologyRepository
         return await _db.SaveChangesAsync() > 0;
     }
 }
+
+public class SqlMedicineRepository : IMedicineRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlMedicineRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<Medicine>> GetAllAsync() =>
+        _db.Medicines.Where(m => m.IsActive).OrderBy(m => m.MedicineName).ToListAsync();
+
+    public Task<Medicine?> GetByIdAsync(string id) =>
+        _db.Medicines.FirstOrDefaultAsync(m => m.Id == id && m.IsActive);
+
+    public Task<long> CountAsync() => _db.Medicines.LongCountAsync();
+
+    public async Task<Medicine> CreateAsync(Medicine medicine)
+    {
+        if (string.IsNullOrWhiteSpace(medicine.Id)) medicine.Id = ObjectId.GenerateNewId().ToString();
+        _db.Medicines.Add(medicine);
+        await _db.SaveChangesAsync();
+        return medicine;
+    }
+
+    public async Task CreateManyAsync(IEnumerable<Medicine> medicines)
+    {
+        foreach (var m in medicines)
+        {
+            if (string.IsNullOrWhiteSpace(m.Id)) m.Id = ObjectId.GenerateNewId().ToString();
+        }
+        _db.Medicines.AddRange(medicines);
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task<bool> UpdateAsync(string id, Medicine medicine)
+    {
+        var existing = await _db.Medicines.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id);
+        if (existing == null) return false;
+        medicine.Id = id;
+        _db.Medicines.Update(medicine);
+        return await _db.SaveChangesAsync() > 0;
+    }
+}
+
+public class SqlPharmacyInvoiceRepository : IPharmacyInvoiceRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlPharmacyInvoiceRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<PharmacyInvoice>> GetAllAsync() =>
+        _db.PharmacyInvoices.Where(p => p.IsActive).OrderByDescending(p => p.CreatedAt).ToListAsync();
+
+    public Task<long> CountAsync() => _db.PharmacyInvoices.LongCountAsync();
+
+    public async Task<PharmacyInvoice> CreateAsync(PharmacyInvoice invoice)
+    {
+        if (string.IsNullOrWhiteSpace(invoice.Id)) invoice.Id = ObjectId.GenerateNewId().ToString();
+        _db.PharmacyInvoices.Add(invoice);
+        await _db.SaveChangesAsync();
+        return invoice;
+    }
+}

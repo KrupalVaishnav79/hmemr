@@ -24,6 +24,8 @@ public class HmemrSqlDbContext : DbContext
     public DbSet<PatientDeposit> PatientDeposits => Set<PatientDeposit>();
     public DbSet<LabRequisition> LabRequisitions => Set<LabRequisition>();
     public DbSet<RadiologyRequisition> RadiologyRequisitions => Set<RadiologyRequisition>();
+    public DbSet<Medicine> Medicines => Set<Medicine>();
+    public DbSet<PharmacyInvoice> PharmacyInvoices => Set<PharmacyInvoice>();
     public DbSet<HospitalSettings> Settings => Set<HospitalSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -91,6 +93,19 @@ public class HmemrSqlDbContext : DbContext
         modelBuilder.Entity<LabRequisition>()
             .Property(l => l.Results)
             .HasConversion(JsonConverter<List<LabResultItem>>());
+
+        modelBuilder.Entity<Medicine>()
+            .Property(m => m.UnitPrice)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<PharmacyInvoice>(e =>
+        {
+            e.Property(p => p.Items).HasConversion(JsonConverter<List<PharmacySaleItem>>());
+            e.Property(p => p.SubTotal).HasPrecision(18, 2);
+            e.Property(p => p.Discount).HasPrecision(18, 2);
+            e.Property(p => p.TotalAmount).HasPrecision(18, 2);
+            e.Property(p => p.PaidAmount).HasPrecision(18, 2);
+        });
     }
 
     private static ValueConverter<T, string> JsonConverter<T>() where T : new()

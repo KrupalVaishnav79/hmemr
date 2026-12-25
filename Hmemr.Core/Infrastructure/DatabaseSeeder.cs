@@ -11,6 +11,7 @@ public class DatabaseSeeder
     private readonly IDoctorRepository _doctors;
     private readonly ISettingsRepository _settings;
     private readonly IBillingServiceItemRepository _serviceItems;
+    private readonly IMedicineRepository _medicines;
 
     public DatabaseSeeder(
         IRoleRepository roles,
@@ -18,7 +19,8 @@ public class DatabaseSeeder
         IDepartmentRepository departments,
         IDoctorRepository doctors,
         ISettingsRepository settings,
-        IBillingServiceItemRepository serviceItems)
+        IBillingServiceItemRepository serviceItems,
+        IMedicineRepository medicines)
     {
         _roles = roles;
         _users = users;
@@ -26,6 +28,7 @@ public class DatabaseSeeder
         _doctors = doctors;
         _settings = settings;
         _serviceItems = serviceItems;
+        _medicines = medicines;
     }
 
     public async Task SeedAsync()
@@ -149,6 +152,18 @@ public class DatabaseSeeder
                 new() { ServiceCode = "SRV-005", ServiceName = "ECG (12-Lead)", Category = "Procedure", Price = 300 },
                 new() { ServiceCode = "SRV-006", ServiceName = "Wound Dressing / Minor Procedure", Category = "Procedure", Price = 250 },
                 new() { ServiceCode = "SRV-007", ServiceName = "General Ward Bed Charge (Per Day)", Category = "BedCharge", Price = 1200 }
+            });
+        }
+
+        if (await _medicines.CountAsync() == 0)
+        {
+            await _medicines.CreateManyAsync(new List<Medicine>
+            {
+                new() { MedicineCode = "MED-001", MedicineName = "Paracetamol 500mg", GenericName = "Acetaminophen", Category = "Tablet", BatchNumber = "PCM-26A", StockQuantity = 250, UnitPrice = 2.50m, ExpiryDate = DateTime.UtcNow.AddMonths(18) },
+                new() { MedicineCode = "MED-002", MedicineName = "Amoxicillin 500mg", GenericName = "Amoxicillin", Category = "Capsule", BatchNumber = "AMX-26B", StockQuantity = 150, UnitPrice = 8.00m, ExpiryDate = DateTime.UtcNow.AddMonths(14) },
+                new() { MedicineCode = "MED-003", MedicineName = "Pantoprazole 40mg", GenericName = "Pantoprazole", Category = "Tablet", BatchNumber = "PAN-26C", StockQuantity = 200, UnitPrice = 6.00m, ExpiryDate = DateTime.UtcNow.AddMonths(20) },
+                new() { MedicineCode = "MED-004", MedicineName = "Azithromycin 500mg", GenericName = "Azithromycin", Category = "Tablet", BatchNumber = "AZM-26D", StockQuantity = 100, UnitPrice = 22.00m, ExpiryDate = DateTime.UtcNow.AddMonths(12) },
+                new() { MedicineCode = "MED-005", MedicineName = "Cetirizine 10mg", GenericName = "Cetirizine", Category = "Tablet", BatchNumber = "CTZ-26E", StockQuantity = 300, UnitPrice = 3.00m, ExpiryDate = DateTime.UtcNow.AddMonths(24) }
             });
         }
     }

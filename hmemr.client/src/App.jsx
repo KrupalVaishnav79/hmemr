@@ -8,6 +8,7 @@ import Appointments from './app/appointments/Appointments';
 import ClinicalWorkbench from './app/clinical/ClinicalWorkbench';
 import Lab from './app/labs/Lab';
 import Radiology from './app/radiology/Radiology';
+import Pharmacy from './app/pharmacy/Pharmacy';
 import Billing from './app/billing/Billing';
 import Doctors from './app/doctors/Doctors';
 import Users from './app/security/Users';
@@ -38,6 +39,7 @@ export default function App() {
             <Route path="clinical" element={<ClinicalWorkbench />} />
             <Route path="labs" element={<Lab />} />
             <Route path="radiology" element={<Radiology />} />
+            <Route path="pharmacy" element={<Pharmacy />} />
             <Route path="billing" element={<Billing />} />
             <Route path="doctors" element={<Doctors />} />
             <Route path="users" element={<Users />} />

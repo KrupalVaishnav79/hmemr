@@ -111,3 +111,20 @@ public interface IRadiologyRepository
     Task<RadiologyRequisition> CreateAsync(RadiologyRequisition req);
     Task<bool> UpdateAsync(string id, RadiologyRequisition req);
 }
+
+public interface IMedicineRepository
+{
+    Task<List<Medicine>> GetAllAsync();
+    Task<Medicine?> GetByIdAsync(string id);
+    Task<long> CountAsync();
+    Task<Medicine> CreateAsync(Medicine medicine);
+    Task CreateManyAsync(IEnumerable<Medicine> medicines);
+    Task<bool> UpdateAsync(string id, Medicine medicine);
+}
+
+public interface IPharmacyInvoiceRepository
+{
+    Task<List<PharmacyInvoice>> GetAllAsync();
+    Task<long> CountAsync();
+    Task<PharmacyInvoice> CreateAsync(PharmacyInvoice invoice);
+}

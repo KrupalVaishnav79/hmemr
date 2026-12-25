@@ -393,3 +393,52 @@ public class MongoRadiologyRepository : IRadiologyRepository
         return res.ModifiedCount > 0;
     }
 }
+
+public class MongoMedicineRepository : IMedicineRepository
+{
+    private readonly MongoDbContext _db;
+    public MongoMedicineRepository(MongoDbContext db) => _db = db;
+
+    public async Task<List<Medicine>> GetAllAsync() =>
+        await _db.Medicines.Find(m => m.IsActive).SortBy(m => m.MedicineName).ToListAsync();
+
+    public async Task<Medicine?> GetByIdAsync(string id) =>
+        await _db.Medicines.Find(m => m.Id == id && m.IsActive).FirstOrDefaultAsync();
+
+    public async Task<long> CountAsync() =>
+        await _db.Medicines.CountDocumentsAsync(_ => true);
+
+    public async Task<Medicine> CreateAsync(Medicine medicine)
+    {
+        await _db.Medicines.InsertOneAsync(medicine);
+        return medicine;
+    }
+
+    public async Task CreateManyAsync(IEnumerable<Medicine> medicines) =>
+        await _db.Medicines.InsertManyAsync(medicines);
+
+    public async Task<bool> UpdateAsync(string id, Medicine medicine)
+    {
+        medicine.Id = id;
+        var res = await _db.Medicines.ReplaceOneAsync(m => m.Id == id, medicine);
+        return res.ModifiedCount > 0;
+    }
+}
+
+public class MongoPharmacyInvoiceRepository : IPharmacyInvoiceRepository
+{
+    private readonly MongoDbContext _db;
+    public MongoPharmacyInvoiceRepository(MongoDbContext db) => _db = db;
+
+    public async Task<List<PharmacyInvoice>> GetAllAsync() =>
+        await _db.PharmacyInvoices.Find(p => p.IsActive).SortByDescending(p => p.CreatedAt).ToListAsync();
+
+    public async Task<long> CountAsync() =>
+        await _db.PharmacyInvoices.CountDocumentsAsync(_ => true);
+
+    public async Task<PharmacyInvoice> CreateAsync(PharmacyInvoice invoice)
+    {
+        await _db.PharmacyInvoices.InsertOneAsync(invoice);
+        return invoice;
+    }
+}
