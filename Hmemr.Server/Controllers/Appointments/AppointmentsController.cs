@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Hmemr.Core.Models;
 using Hmemr.Core.Services;
 using Hmemr.Server.ViewModels;
@@ -24,10 +25,17 @@ public class AppointmentsController : ControllerBase
         return Ok(await _service.GetAllAsync(date, doctorId, status));
     }
 
+    [HttpGet("queue")]
+    public async Task<IActionResult> GetQueue([FromQuery] string? doctorId = null)
+    {
+        return Ok(await _service.GetTodayQueueAsync(doctorId));
+    }
+
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] Appointment appointment)
     {
-        var created = await _service.CreateAsync(appointment);
+        var billedBy = User.FindFirstValue("fullName") ?? User.Identity?.Name ?? "Reception";
+        var created = await _service.CreateAsync(appointment, billedBy);
         return Ok(created);
     }
 

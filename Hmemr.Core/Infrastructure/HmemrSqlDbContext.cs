@@ -62,6 +62,10 @@ public class HmemrSqlDbContext : DbContext
             .Property(d => d.ConsultationFee)
             .HasPrecision(18, 2);
 
+        modelBuilder.Entity<Appointment>()
+            .Property(a => a.ConsultationFee)
+            .HasPrecision(18, 2);
+
         modelBuilder.Entity<HospitalSettings>()
             .Property(s => s.TaxRatePercent)
             .HasPrecision(5, 2);
