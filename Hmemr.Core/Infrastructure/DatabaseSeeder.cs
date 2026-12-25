@@ -13,6 +13,7 @@ public class DatabaseSeeder
     private readonly IBillingServiceItemRepository _serviceItems;
     private readonly IMedicineRepository _medicines;
     private readonly IWardBedRepository _beds;
+    private readonly IInventoryItemRepository _inventory;
 
     public DatabaseSeeder(
         IRoleRepository roles,
@@ -22,7 +23,8 @@ public class DatabaseSeeder
         ISettingsRepository settings,
         IBillingServiceItemRepository serviceItems,
         IMedicineRepository medicines,
-        IWardBedRepository beds)
+        IWardBedRepository beds,
+        IInventoryItemRepository inventory)
     {
         _roles = roles;
         _users = users;
@@ -32,6 +34,7 @@ public class DatabaseSeeder
         _serviceItems = serviceItems;
         _medicines = medicines;
         _beds = beds;
+        _inventory = inventory;
     }
 
     public async Task SeedAsync()
@@ -180,6 +183,17 @@ public class DatabaseSeeder
                 new() { WardName = "Private Room", BedCode = "PVT-01", DailyRate = 4500 },
                 new() { WardName = "ICU", BedCode = "ICU-01", DailyRate = 7500 },
                 new() { WardName = "ICU", BedCode = "ICU-02", DailyRate = 7500 }
+            });
+        }
+
+        if (await _inventory.CountAsync() == 0)
+        {
+            await _inventory.CreateManyAsync(new List<InventoryItem>
+            {
+                new() { ItemCode = "ITM-001", ItemName = "Surgical Gloves (Latex)", Category = "Surgical", Unit = "Box", StockQuantity = 50, ReorderLevel = 10, UnitPrice = 350 },
+                new() { ItemCode = "ITM-002", ItemName = "Disposable Syringes 5ml", Category = "Consumable", Unit = "Box", StockQuantity = 80, ReorderLevel = 15, UnitPrice = 240 },
+                new() { ItemCode = "ITM-003", ItemName = "N95 Face Masks", Category = "Consumable", Unit = "Pack", StockQuantity = 40, ReorderLevel = 10, UnitPrice = 450 },
+                new() { ItemCode = "ITM-004", ItemName = "IV Cannula 20G", Category = "Surgical", Unit = "Box", StockQuantity = 30, ReorderLevel = 8, UnitPrice = 600 }
             });
         }
     }

@@ -14,6 +14,8 @@ import {
   Scan,
   Pill,
   BedDouble,
+  Boxes,
+  BarChart3,
 } from 'lucide-react';
 import { useAuth } from '../shared/AuthContext';
 
@@ -35,7 +37,9 @@ export default function Layout() {
     { to: '/labs', label: 'Laboratory', icon: FlaskConical },
     { to: '/radiology', label: 'Radiology', icon: Scan },
     { to: '/pharmacy', label: 'Pharmacy', icon: Pill },
+    { to: '/inventory', label: 'Inventory', icon: Boxes },
     { to: '/billing', label: 'Billing', icon: CreditCard },
+    { to: '/reports', label: 'MIS Reports', icon: BarChart3 },
     { to: '/doctors', label: 'Doctors & Depts', icon: Stethoscope },
   ];
 

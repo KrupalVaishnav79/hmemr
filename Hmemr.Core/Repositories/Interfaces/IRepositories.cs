@@ -147,3 +147,22 @@ public interface IAdmissionRepository
     Task<Admission> CreateAsync(Admission admission);
     Task<bool> UpdateAsync(string id, Admission admission);
 }
+
+public interface IInventoryItemRepository
+{
+    Task<List<InventoryItem>> GetAllAsync();
+    Task<InventoryItem?> GetByIdAsync(string id);
+    Task<long> CountAsync();
+    Task<InventoryItem> CreateAsync(InventoryItem item);
+    Task CreateManyAsync(IEnumerable<InventoryItem> items);
+    Task<bool> UpdateAsync(string id, InventoryItem item);
+}
+
+public interface IPurchaseOrderRepository
+{
+    Task<List<PurchaseOrder>> GetAllAsync();
+    Task<PurchaseOrder?> GetByIdAsync(string id);
+    Task<long> CountAsync();
+    Task<PurchaseOrder> CreateAsync(PurchaseOrder po);
+    Task<bool> UpdateAsync(string id, PurchaseOrder po);
+}

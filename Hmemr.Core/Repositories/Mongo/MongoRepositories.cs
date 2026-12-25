@@ -506,3 +506,62 @@ public class MongoAdmissionRepository : IAdmissionRepository
         return res.ModifiedCount > 0;
     }
 }
+
+public class MongoInventoryItemRepository : IInventoryItemRepository
+{
+    private readonly MongoDbContext _db;
+    public MongoInventoryItemRepository(MongoDbContext db) => _db = db;
+
+    public async Task<List<InventoryItem>> GetAllAsync() =>
+        await _db.InventoryItems.Find(i => i.IsActive).SortBy(i => i.ItemName).ToListAsync();
+
+    public async Task<InventoryItem?> GetByIdAsync(string id) =>
+        await _db.InventoryItems.Find(i => i.Id == id && i.IsActive).FirstOrDefaultAsync();
+
+    public async Task<long> CountAsync() =>
+        await _db.InventoryItems.CountDocumentsAsync(_ => true);
+
+    public async Task<InventoryItem> CreateAsync(InventoryItem item)
+    {
+        await _db.InventoryItems.InsertOneAsync(item);
+        return item;
+    }
+
+    public async Task CreateManyAsync(IEnumerable<InventoryItem> items) =>
+        await _db.InventoryItems.InsertManyAsync(items);
+
+    public async Task<bool> UpdateAsync(string id, InventoryItem item)
+    {
+        item.Id = id;
+        var res = await _db.InventoryItems.ReplaceOneAsync(i => i.Id == id, item);
+        return res.ModifiedCount > 0;
+    }
+}
+
+public class MongoPurchaseOrderRepository : IPurchaseOrderRepository
+{
+    private readonly MongoDbContext _db;
+    public MongoPurchaseOrderRepository(MongoDbContext db) => _db = db;
+
+    public async Task<List<PurchaseOrder>> GetAllAsync() =>
+        await _db.PurchaseOrders.Find(p => p.IsActive).SortByDescending(p => p.CreatedAt).ToListAsync();
+
+    public async Task<PurchaseOrder?> GetByIdAsync(string id) =>
+        await _db.PurchaseOrders.Find(p => p.Id == id && p.IsActive).FirstOrDefaultAsync();
+
+    public async Task<long> CountAsync() =>
+        await _db.PurchaseOrders.CountDocumentsAsync(_ => true);
+
+    public async Task<PurchaseOrder> CreateAsync(PurchaseOrder po)
+    {
+        await _db.PurchaseOrders.InsertOneAsync(po);
+        return po;
+    }
+
+    public async Task<bool> UpdateAsync(string id, PurchaseOrder po)
+    {
+        po.Id = id;
+        var res = await _db.PurchaseOrders.ReplaceOneAsync(p => p.Id == id, po);
+        return res.ModifiedCount > 0;
+    }
+}

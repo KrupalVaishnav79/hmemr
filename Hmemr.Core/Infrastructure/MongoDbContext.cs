@@ -30,5 +30,7 @@ public class MongoDbContext
     public IMongoCollection<PharmacyInvoice> PharmacyInvoices => _database.GetCollection<PharmacyInvoice>("PharmacyInvoices");
     public IMongoCollection<WardBed> WardBeds => _database.GetCollection<WardBed>("WardBeds");
     public IMongoCollection<Admission> Admissions => _database.GetCollection<Admission>("Admissions");
+    public IMongoCollection<InventoryItem> InventoryItems => _database.GetCollection<InventoryItem>("InventoryItems");
+    public IMongoCollection<PurchaseOrder> PurchaseOrders => _database.GetCollection<PurchaseOrder>("PurchaseOrders");
     public IMongoCollection<HospitalSettings> Settings => _database.GetCollection<HospitalSettings>("HospitalSettings");
 }

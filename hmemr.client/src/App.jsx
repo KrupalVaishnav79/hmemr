@@ -10,7 +10,9 @@ import Admission from './app/adt/Admission';
 import Lab from './app/labs/Lab';
 import Radiology from './app/radiology/Radiology';
 import Pharmacy from './app/pharmacy/Pharmacy';
+import Inventory from './app/inventory/Inventory';
 import Billing from './app/billing/Billing';
+import Reports from './app/reporting/Reports';
 import Doctors from './app/doctors/Doctors';
 import Users from './app/security/Users';
 import Settings from './app/settings-new/Settings';
@@ -42,7 +44,9 @@ export default function App() {
             <Route path="labs" element={<Lab />} />
             <Route path="radiology" element={<Radiology />} />
             <Route path="pharmacy" element={<Pharmacy />} />
+            <Route path="inventory" element={<Inventory />} />
             <Route path="billing" element={<Billing />} />
+            <Route path="reports" element={<Reports />} />
             <Route path="doctors" element={<Doctors />} />
             <Route path="users" element={<Users />} />
             <Route path="settings" element={<Settings />} />

@@ -565,3 +565,75 @@ public class SqlAdmissionRepository : IAdmissionRepository
         return await _db.SaveChangesAsync() > 0;
     }
 }
+
+public class SqlInventoryItemRepository : IInventoryItemRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlInventoryItemRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<InventoryItem>> GetAllAsync() =>
+        _db.InventoryItems.Where(i => i.IsActive).OrderBy(i => i.ItemName).ToListAsync();
+
+    public Task<InventoryItem?> GetByIdAsync(string id) =>
+        _db.InventoryItems.FirstOrDefaultAsync(i => i.Id == id && i.IsActive);
+
+    public Task<long> CountAsync() => _db.InventoryItems.LongCountAsync();
+
+    public async Task<InventoryItem> CreateAsync(InventoryItem item)
+    {
+        if (string.IsNullOrWhiteSpace(item.Id)) item.Id = ObjectId.GenerateNewId().ToString();
+        _db.InventoryItems.Add(item);
+        await _db.SaveChangesAsync();
+        return item;
+    }
+
+    public async Task CreateManyAsync(IEnumerable<InventoryItem> items)
+    {
+        foreach (var i in items)
+        {
+            if (string.IsNullOrWhiteSpace(i.Id)) i.Id = ObjectId.GenerateNewId().ToString();
+        }
+        _db.InventoryItems.AddRange(items);
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task<bool> UpdateAsync(string id, InventoryItem item)
+    {
+        var existing = await _db.InventoryItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id);
+        if (existing == null) return false;
+        item.Id = id;
+        _db.InventoryItems.Update(item);
+        return await _db.SaveChangesAsync() > 0;
+    }
+}
+
+public class SqlPurchaseOrderRepository : IPurchaseOrderRepository
+{
+    private readonly HmemrSqlDbContext _db;
+    public SqlPurchaseOrderRepository(HmemrSqlDbContext db) => _db = db;
+
+    public Task<List<PurchaseOrder>> GetAllAsync() =>
+        _db.PurchaseOrders.Where(p => p.IsActive).OrderByDescending(p => p.CreatedAt).ToListAsync();
+
+    public Task<PurchaseOrder?> GetByIdAsync(string id) =>
+        _db.PurchaseOrders.FirstOrDefaultAsync(p => p.Id == id && p.IsActive);
+
+    public Task<long> CountAsync() => _db.PurchaseOrders.LongCountAsync();
+
+    public async Task<PurchaseOrder> CreateAsync(PurchaseOrder po)
+    {
+        if (string.IsNullOrWhiteSpace(po.Id)) po.Id = ObjectId.GenerateNewId().ToString();
+        _db.PurchaseOrders.Add(po);
+        await _db.SaveChangesAsync();
+        return po;
+    }
+
+    public async Task<bool> UpdateAsync(string id, PurchaseOrder po)
+    {
+        var existing = await _db.PurchaseOrders.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+        if (existing == null) return false;
+        po.Id = id;
+        _db.PurchaseOrders.Update(po);
+        return await _db.SaveChangesAsync() > 0;
+    }
+}
