@@ -1,66 +1,165 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Ambulance,
-  Baby,
   BarChart3,
   BedDouble,
   BookOpen,
   Boxes,
   Calendar,
+  ChevronDown,
+  ChevronRight,
   CreditCard,
-  FileText,
   FlaskConical,
   LayoutDashboard,
   LogOut,
   Pill,
-  Scan,
   Scissors,
   Settings,
-  ShieldCheck,
   Stethoscope,
-  Syringe,
   UserCog,
   Users,
-  Wallet,
 } from 'lucide-react';
 import { useAuth } from './AuthContext';
 
 export default function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const accordionGroups = [
+    {
+      key: 'patients',
+      label: 'Patient',
+      icon: Users,
+      children: [
+        { to: '/patients', label: 'Search Patient' },
+        { to: '/patients?action=register', label: 'Register Patient' },
+      ],
+    },
+    {
+      key: 'appointments',
+      label: 'Appointment',
+      icon: Calendar,
+      children: [
+        { to: '/appointments', label: 'Book OPD Visit' },
+        { to: '/appointments?tab=queue', label: 'Live OPD Queue' },
+      ],
+    },
+    {
+      key: 'clinical',
+      label: 'Clinical / Doctor',
+      icon: Stethoscope,
+      children: [
+        { to: '/clinical', label: 'Doctor Workbench' },
+        { to: '/clinical?tab=notes', label: 'Patient EMR & Rx' },
+        { to: '/doctors', label: 'Doctors & Depts' },
+      ],
+    },
+    {
+      key: 'adt',
+      label: 'ADT / IPD',
+      icon: BedDouble,
+      children: [
+        { to: '/adt', label: 'Admitted Patients' },
+        { to: '/adt?tab=beds', label: 'Ward & Bed Board' },
+      ],
+    },
+    {
+      key: 'ot_maternity',
+      label: 'OT & Maternity',
+      icon: Scissors,
+      children: [
+        { to: '/ot', label: 'Operation Theatre' },
+        { to: '/maternity', label: 'Maternity & Delivery' },
+      ],
+    },
+    {
+      key: 'diagnostics',
+      label: 'Lab & Radiology',
+      icon: FlaskConical,
+      children: [
+        { to: '/labs', label: 'Laboratory' },
+        { to: '/radiology', label: 'Radiology' },
+      ],
+    },
+    {
+      key: 'pharmacy',
+      label: 'Pharmacy',
+      icon: Pill,
+      children: [
+        { to: '/pharmacy', label: 'Dispensary Sales' },
+        { to: '/pharmacy?tab=stock', label: 'Medicine Stock' },
+      ],
+    },
+    {
+      key: 'inventory_ops',
+      label: 'Inventory & Ops',
+      icon: Boxes,
+      children: [
+        { to: '/inventory', label: 'Inventory Stock' },
+        { to: '/inventory?tab=po', label: 'Purchase Orders' },
+        { to: '/operations?tab=vaccination', label: 'Vaccination' },
+        { to: '/operations?tab=wardsupply', label: 'Ward Supply' },
+        { to: '/operations?tab=cssd', label: 'CSSD Sterilization' },
+        { to: '/operations?tab=assets', label: 'Fixed Assets' },
+      ],
+    },
+    {
+      key: 'billing',
+      label: 'Billing & Insurance',
+      icon: CreditCard,
+      children: [
+        { to: '/billing', label: 'Invoices & Billing' },
+        { to: '/billing?tab=deposits', label: 'Deposits / Advance' },
+        { to: '/billing?tab=services', label: 'Service Price Master' },
+        { to: '/insurance', label: 'Insurance Claims' },
+        { to: '/insurance?tab=ssu', label: 'SSU Charity Schemes' },
+      ],
+    },
+    {
+      key: 'finance_hr',
+      label: 'Accounting & HR',
+      icon: BookOpen,
+      children: [
+        { to: '/accounting', label: 'Accounting & Ledger' },
+        { to: '/payroll', label: 'Staff Payroll' },
+        { to: '/payroll?tab=incentives', label: 'Doctor Incentives' },
+      ],
+    },
+  ];
+
+  if (user?.role === 'Admin') {
+    accordionGroups.push({
+      key: 'admin',
+      label: 'Settings & Security',
+      icon: Settings,
+      children: [
+        { to: '/users', label: 'Users & Roles' },
+        { to: '/settings', label: 'Hospital Settings' },
+      ],
+    });
+  }
+
+  const [openKey, setOpenKey] = useState('patients');
+
+  useEffect(() => {
+    const currentPath = location.pathname;
+    const match = accordionGroups.find((g) => g.children.some((c) => c.to.split('?')[0] === currentPath));
+    if (match) setOpenKey(match.key);
+  }, [location.pathname]);
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
-  const navItems = [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/patients', label: 'Patients', icon: Users },
-    { to: '/appointments', label: 'Appointments', icon: Calendar },
-    { to: '/clinical', label: 'Clinical / EMR', icon: FileText },
-    { to: '/emergency', label: 'Emergency (ER)', icon: Ambulance },
-    { to: '/adt', label: 'ADT / IPD', icon: BedDouble },
-    { to: '/ot', label: 'Operation Theatre', icon: Scissors },
-    { to: '/maternity', label: 'Maternity', icon: Baby },
-    { to: '/labs', label: 'Laboratory', icon: FlaskConical },
-    { to: '/radiology', label: 'Radiology', icon: Scan },
-    { to: '/pharmacy', label: 'Pharmacy', icon: Pill },
-    { to: '/inventory', label: 'Inventory', icon: Boxes },
-    { to: '/billing', label: 'Billing', icon: CreditCard },
-    { to: '/insurance', label: 'Insurance & SSU', icon: ShieldCheck },
-    { to: '/accounting', label: 'Accounting', icon: BookOpen },
-    { to: '/payroll', label: 'Payroll & Incentives', icon: Wallet },
-    { to: '/operations', label: 'Vaccination / CSSD', icon: Syringe },
-    { to: '/reports', label: 'MIS Reports', icon: BarChart3 },
-    { to: '/doctors', label: 'Doctors & Depts', icon: Stethoscope },
-  ];
-
-  if (user?.role === 'Admin') {
-    navItems.push({ to: '/users', label: 'Users & Roles', icon: UserCog });
-    navItems.push({ to: '/settings', label: 'Hospital Settings', icon: Settings });
-  }
+  const isSubActive = (to) => {
+    const currentFull = `${location.pathname}${location.search}`;
+    if (to.includes('?')) return currentFull === to;
+    return location.pathname === to && !location.search;
+  };
 
   return (
     <div className="app-shell">
@@ -74,20 +173,54 @@ export default function Layout() {
         </div>
 
         <nav style={{ flex: 1 }}>
-          {navItems.map((item) => {
-            const Icon = item.icon;
+          <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <LayoutDashboard size={17} />
+            <span>Dashboard</span>
+          </NavLink>
+
+          <NavLink to="/emergency" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <Ambulance size={17} />
+            <span>Emergency (ER)</span>
+          </NavLink>
+
+          {accordionGroups.map((group) => {
+            const Icon = group.icon;
+            const isOpen = openKey === group.key;
             return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              >
-                <Icon size={17} />
-                <span>{item.label}</span>
-              </NavLink>
+              <div className="accordion-group" key={group.key}>
+                <button
+                  type="button"
+                  className={`accordion-header ${isOpen ? 'open' : ''}`}
+                  onClick={() => setOpenKey(isOpen ? '' : group.key)}
+                >
+                  <span className="accordion-left">
+                    <Icon size={17} />
+                    <span>{group.label}</span>
+                  </span>
+                  {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                </button>
+
+                {isOpen && (
+                  <div className="accordion-body">
+                    {group.children.map((child) => (
+                      <NavLink
+                        key={child.to}
+                        to={child.to}
+                        className={() => `sub-nav-link ${isSubActive(child.to) ? 'active' : ''}`}
+                      >
+                        {child.label}
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
+              </div>
             );
           })}
+
+          <NavLink to="/reports" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <BarChart3 size={17} />
+            <span>MIS Reports</span>
+          </NavLink>
         </nav>
 
         <button className="btn btn-secondary" onClick={handleLogout} style={{ width: '100%', justifyContent: 'center', marginTop: 12 }}>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Calendar, Plus, Printer, Users } from 'lucide-react';
 import apiClient from '../shared/apiClient';
 
@@ -64,6 +65,13 @@ export default function Appointments() {
     const { data } = await apiClient.get('/appointments/queue', { params });
     setQueueList(data);
   };
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    setActiveTab(tab === 'queue' ? 'queue' : 'list');
+  }, [searchParams]);
 
   useEffect(() => {
     loadMasterData();

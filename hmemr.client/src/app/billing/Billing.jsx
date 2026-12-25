@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CreditCard, FileText, Plus, Printer, Tag, Wallet } from 'lucide-react';
 import apiClient from '../shared/apiClient';
 import { useAuth } from '../shared/AuthContext';
@@ -60,6 +61,13 @@ export default function Billing() {
     setServices(sRes.data);
     setDeposits(dRes.data);
   };
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    setActiveTab(tab === 'deposits' || tab === 'services' ? tab : 'invoices');
+  }, [searchParams]);
 
   useEffect(() => {
     loadData();

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { HeartHandshake, Plus, ShieldCheck } from 'lucide-react';
 import apiClient from '../shared/apiClient';
 
@@ -24,6 +25,13 @@ export default function InsuranceClaims() {
     setSchemes(sRes.data);
     setPatients(pRes.data);
   };
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    setActiveTab(tab === 'ssu' ? 'ssu' : 'claims');
+  }, [searchParams]);
 
   useEffect(() => { loadData(); }, []);
 

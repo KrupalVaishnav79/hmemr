@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Package, Pill, Plus, Printer, Receipt } from 'lucide-react';
 import apiClient from '../shared/apiClient';
 
@@ -41,6 +42,13 @@ export default function Pharmacy() {
     setInvoices(iRes.data);
     setPatients(pRes.data);
   };
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    setActiveTab(tab === 'stock' ? 'stock' : 'dispense');
+  }, [searchParams]);
 
   useEffect(() => {
     loadData();

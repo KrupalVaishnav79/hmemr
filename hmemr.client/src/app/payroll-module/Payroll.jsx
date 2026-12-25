@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Award, Plus, Users } from 'lucide-react';
 import apiClient from '../shared/apiClient';
 
@@ -24,6 +25,13 @@ export default function Payroll() {
     setIncentives(iRes.data);
     setDoctors(dRes.data);
   };
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    setActiveTab(tab === 'incentives' ? 'incentives' : 'payroll');
+  }, [searchParams]);
 
   useEffect(() => { loadData(); }, []);
 

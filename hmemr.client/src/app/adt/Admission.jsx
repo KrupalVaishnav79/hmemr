@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ArrowRightLeft, BedDouble, ClipboardList, Plus, Printer, UserPlus } from 'lucide-react';
 import apiClient from '../shared/apiClient';
 import { useAuth } from '../shared/AuthContext';
@@ -46,6 +47,13 @@ export default function Admission() {
     setPatients(pRes.data);
     setDoctors(dRes.data);
   };
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    setActiveTab(tab === 'beds' ? 'beds' : 'admissions');
+  }, [searchParams]);
 
   useEffect(() => {
     loadData();

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import apiClient from '../shared/apiClient';
 
@@ -30,6 +31,15 @@ export default function HospitalOperations() {
     setAssets(aRes.data);
     setPatients(pRes.data);
   };
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (['vaccination', 'wardsupply', 'cssd', 'assets'].includes(tab)) {
+      setActiveTab(tab);
+    }
+  }, [searchParams]);
 
   useEffect(() => { loadData(); }, []);
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Boxes, CheckCircle, Plus, ShoppingCart } from 'lucide-react';
 import apiClient from '../shared/apiClient';
 
@@ -21,6 +22,13 @@ export default function Inventory() {
     setItems(iRes.data);
     setOrders(poRes.data);
   };
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    setActiveTab(tab === 'po' ? 'po' : 'stock');
+  }, [searchParams]);
 
   useEffect(() => {
     loadData();

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Edit2, Plus, Search, Trash2 } from 'lucide-react';
 import apiClient from '../shared/apiClient';
 
@@ -74,9 +75,19 @@ export default function Patients() {
     setPatients(data);
   };
 
+  const [searchParams] = useSearchParams();
+
   useEffect(() => {
     loadPatients();
   }, []);
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'register') {
+      openNewForm();
+    } else if (!editingId) {
+      setMode('list');
+    }
+  }, [searchParams]);
 
   const openNewForm = () => {
     setEditingId(null);

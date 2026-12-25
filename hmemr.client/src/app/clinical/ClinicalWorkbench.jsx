@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { FileText, Plus, Printer, Stethoscope, Users } from 'lucide-react';
 import apiClient from '../shared/apiClient';
 
@@ -47,6 +48,13 @@ export default function ClinicalWorkbench() {
     setPatients(pRes.data);
     setDoctors(dRes.data);
   };
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    setActiveTab(tab === 'notes' ? 'notes' : 'queue');
+  }, [searchParams]);
 
   useEffect(() => {
     loadData();
