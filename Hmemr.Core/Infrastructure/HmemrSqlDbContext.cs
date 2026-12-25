@@ -42,6 +42,7 @@ public class HmemrSqlDbContext : DbContext
     public DbSet<WardSupplyRequest> WardSupplyRequests => Set<WardSupplyRequest>();
     public DbSet<CssdLog> CssdLogs => Set<CssdLog>();
     public DbSet<FixedAsset> FixedAssets => Set<FixedAsset>();
+    public DbSet<SettingsMasterItem> SettingsMasterItems => Set<SettingsMasterItem>();
     public DbSet<HospitalSettings> Settings => Set<HospitalSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

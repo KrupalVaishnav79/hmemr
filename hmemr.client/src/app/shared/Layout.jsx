@@ -133,11 +133,21 @@ export default function Layout() {
   if (user?.role === 'Admin') {
     accordionGroups.push({
       key: 'admin',
-      label: 'Settings & Security',
+      label: 'Settings',
       icon: Settings,
       children: [
-        { to: '/users', label: 'Users & Roles' },
-        { to: '/settings', label: 'Hospital Settings' },
+        { to: '/settings?tab=EditCoreCFG', label: 'Core CFG' },
+        { to: '/settings?tab=DepartmentsManage', label: 'Departments' },
+        { to: '/settings?tab=EmployeeManage', label: 'Employees / Doctors' },
+        { to: '/settings?tab=ADTManage', label: 'ADT (Wards & Beds)' },
+        { to: '/settings?tab=BillingManage', label: 'Billing Items' },
+        { to: '/settings?tab=RadiologyManage', label: 'Radiology Items' },
+        { to: '/settings?tab=SecurityManage', label: 'Security & Roles' },
+        { to: '/users', label: 'Users Management' },
+        { to: '/settings?tab=TaxManage', label: 'Tax / GST' },
+        { to: '/settings?tab=Banks', label: 'Banks & Payment Modes' },
+        { to: '/settings?tab=GeolocationManage', label: 'Geolocation & Referral' },
+        { to: '/settings?tab=Printers', label: 'Printers & Templates' },
       ],
     });
   }

@@ -44,5 +44,6 @@ public class MongoDbContext
     public IMongoCollection<WardSupplyRequest> WardSupplyRequests => _database.GetCollection<WardSupplyRequest>("WardSupplyRequests");
     public IMongoCollection<CssdLog> CssdLogs => _database.GetCollection<CssdLog>("CssdLogs");
     public IMongoCollection<FixedAsset> FixedAssets => _database.GetCollection<FixedAsset>("FixedAssets");
+    public IMongoCollection<SettingsMasterItem> SettingsMasterItems => _database.GetCollection<SettingsMasterItem>("SettingsMasterItems");
     public IMongoCollection<HospitalSettings> Settings => _database.GetCollection<HospitalSettings>("HospitalSettings");
 }

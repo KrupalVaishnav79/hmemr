@@ -25,6 +25,7 @@ public class MongoGenericRepository<T> : IGenericRepository<T> where T : BaseEnt
             nameof(WardSupplyRequest) => "WardSupplyRequests",
             nameof(CssdLog) => "CssdLogs",
             nameof(FixedAsset) => "FixedAssets",
+            nameof(SettingsMasterItem) => "SettingsMasterItems",
             _ => typeof(T).Name + "s"
         };
 

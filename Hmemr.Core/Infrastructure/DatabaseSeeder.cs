@@ -14,6 +14,7 @@ public class DatabaseSeeder
     private readonly IMedicineRepository _medicines;
     private readonly IWardBedRepository _beds;
     private readonly IInventoryItemRepository _inventory;
+    private readonly IGenericRepository<SettingsMasterItem> _settingsMasters;
 
     public DatabaseSeeder(
         IRoleRepository roles,
@@ -24,7 +25,8 @@ public class DatabaseSeeder
         IBillingServiceItemRepository serviceItems,
         IMedicineRepository medicines,
         IWardBedRepository beds,
-        IInventoryItemRepository inventory)
+        IInventoryItemRepository inventory,
+        IGenericRepository<SettingsMasterItem> settingsMasters)
     {
         _roles = roles;
         _users = users;
@@ -35,6 +37,7 @@ public class DatabaseSeeder
         _medicines = medicines;
         _beds = beds;
         _inventory = inventory;
+        _settingsMasters = settingsMasters;
     }
 
     public async Task SeedAsync()
@@ -195,6 +198,25 @@ public class DatabaseSeeder
                 new() { ItemCode = "ITM-003", ItemName = "N95 Face Masks", Category = "Consumable", Unit = "Pack", StockQuantity = 40, ReorderLevel = 10, UnitPrice = 450 },
                 new() { ItemCode = "ITM-004", ItemName = "IV Cannula 20G", Category = "Surgical", Unit = "Box", StockQuantity = 30, ReorderLevel = 8, UnitPrice = 600 }
             });
+        }
+
+        if (await _settingsMasters.CountAsync() == 0)
+        {
+            var defaults = new List<SettingsMasterItem>
+            {
+                new() { Category = "PaymentMode", Code = "CASH", Name = "Cash", SubValue = "Default", ExtraInfo = "Counter Cash" },
+                new() { Category = "PaymentMode", Code = "UPI", Name = "UPI / QR", SubValue = "Digital", ExtraInfo = "GPay / PhonePe / Paytm" },
+                new() { Category = "PaymentMode", Code = "CARD", Name = "Debit / Credit Card", SubValue = "POS", ExtraInfo = "Card Terminal" },
+                new() { Category = "PriceCategory", Code = "NORM", Name = "Normal", SubValue = "0% Discount", ExtraInfo = "Standard OPD/IPD Rates" },
+                new() { Category = "PriceCategory", Code = "INS", Name = "Insurance", SubValue = "Cashless", ExtraInfo = "TPA / Insurance Billing" },
+                new() { Category = "PriceCategory", Code = "STAFF", Name = "Hospital Staff", SubValue = "25% Discount", ExtraInfo = "Employee Benefit" },
+                new() { Category = "Bank", Code = "HDFC", Name = "HDFC Bank", SubValue = "HDFC0001234", ExtraInfo = "Main Hospital Account" },
+                new() { Category = "Geolocation", Code = "IN-GJ", Name = "Ahmedabad", SubValue = "Gujarat, India", ExtraInfo = "380001" },
+                new() { Category = "ClinicalReaction", Code = "ALG-PEN", Name = "Penicillin Allergy", SubValue = "Drug Allergy", ExtraInfo = "Severe Rash / Anaphylaxis" },
+                new() { Category = "Printer", Code = "OPD-PRN", Name = "OPD Thermal Printer", SubValue = "80mm", ExtraInfo = "Reception Desk 1" },
+                new() { Category = "DynamicTemplate", Code = "RX-STD", Name = "Standard OPD Prescription", SubValue = "Clinical", ExtraInfo = "Header + Vitals + Rx" }
+            };
+            foreach (var item in defaults) await _settingsMasters.CreateAsync(item);
         }
     }
 }
