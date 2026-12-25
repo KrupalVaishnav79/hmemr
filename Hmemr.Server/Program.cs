@@ -73,10 +73,13 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowFrontend");
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "HMEMR API" }));
 app.MapControllers();
+app.MapFallbackToFile("index.html");
 
 app.Run();
