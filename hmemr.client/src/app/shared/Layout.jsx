@@ -171,11 +171,20 @@ export default function Layout() {
     return location.pathname === to && !location.search;
   };
 
+  const initials = (user?.fullName || 'U')
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <div className="app-shell">
       <aside className="sidebar" style={{ overflowY: 'auto' }}>
         <div className="sidebar-brand">
-          <Activity size={26} color="#2dd4bf" />
+          <div className="brand-icon">
+            <Activity size={20} />
+          </div>
           <div>
             <h2>HMEMR</h2>
             <span>Hospital Management</span>
@@ -241,10 +250,14 @@ export default function Layout() {
 
       <div className="main-area">
         <header className="topbar">
-          <div style={{ fontWeight: 600, fontSize: 15 }}>Hospital EMR Portal</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>Hospital EMR Command Center</div>
+            <div style={{ fontSize: 12, color: '#64748b' }}>Multi-Module Clinical &amp; Billing Suite</div>
+          </div>
+          <div className="user-pill">
+            <div className="user-avatar">{initials}</div>
+            <span style={{ fontSize: 13.5, fontWeight: 600 }}>{user?.fullName}</span>
             <span className="badge badge-info">{user?.role}</span>
-            <span style={{ fontSize: 14, fontWeight: 500 }}>{user?.fullName}</span>
           </div>
         </header>
         <main className="page-content">
